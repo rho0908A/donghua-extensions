@@ -1,8 +1,10 @@
 import gzip
+import hashlib
 import html
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
 from functools import cache
@@ -21,6 +23,61 @@ LANGUAGE_REGEX = re.compile(r"aniyomi-([^.]+)")
 def aapt() -> Path:
     *_, build_tools = (Path(os.environ["ANDROID_HOME"]) / "build-tools").iterdir()
     return build_tools / "aapt"
+
+
+def u32(data: bytes, offset: int) -> int:
+    return struct.unpack_from("<I", data, offset)[0]
+
+
+def u64(data: bytes, offset: int) -> int:
+    return struct.unpack_from("<Q", data, offset)[0]
+
+
+def signing_key(apk: Path) -> str:
+    """SHA-256 of the APK signing certificate, the value the app expects in an index signingKey.
+
+    The APK signing block (APK Signature Scheme v2) holds the DER certificate, so this mirrors
+    what the app hashes without needing aapt/apksigner or the keystore itself.
+    """
+    data = apk.read_bytes()
+    eocd = data.rfind(b"PK\x05\x06")
+    if eocd == -1:
+        sys.exit(f"{apk.name} is not a zip archive")
+    central_directory = u32(data, eocd + 16)
+
+    magic = b"APK Sig Block 42"
+    if data[central_directory - 16 : central_directory] != magic:
+        sys.exit(f"{apk.name} has no APK signing block (was it signed?)")
+    block_size = u64(data, central_directory - 24)
+    pairs_start = central_directory - block_size
+    pairs_end = central_directory - 24
+    if data[central_directory - 8 - block_size : pairs_start] != struct.pack("<Q", block_size):
+        sys.exit(f"{apk.name} has a malformed APK signing block")
+
+    v2_block = None
+    offset = pairs_start
+    while offset < pairs_end:
+        pair_size = u64(data, offset)
+        pair_id = u32(data, offset + 8)
+        if pair_id == 0x7109871A:  # APK Signature Scheme v2
+            v2_block = data[offset + 12 : offset + 8 + pair_size]
+        offset += 8 + pair_size
+    if v2_block is None:
+        sys.exit(f"{apk.name} has no APK Signature Scheme v2 signature")
+
+    # v2 block: length-prefixed sequence of signers, each holding signed data with the certificates
+    signer_size = u32(v2_block, 4)
+    signer = v2_block[8 : 8 + signer_size]
+    signed_data_size = u32(signer, 0)
+    signed_data = signer[4 : 4 + signed_data_size]
+    # signed data: length-prefixed digests, then length-prefixed certificates
+    digests_size = u32(signed_data, 0)
+    certificates_offset = 4 + digests_size
+    first_certificate_size = u32(signed_data, certificates_offset + 4)
+    certificate = signed_data[
+        certificates_offset + 8 : certificates_offset + 8 + first_certificate_size
+    ]
+    return hashlib.sha256(certificate).hexdigest()
 
 # Artifacts downloaded from the build jobs: one APK per extension plus the source metadata JSON
 # emitted by each assembleRelease (assembleDebug in a PR check without the signing key).
@@ -55,6 +112,7 @@ for module in to_delete:
 # source-info JSON emitted by its assembleRelease task (see GenerateSourceInfoTask); its APK is a
 # sibling in the same build dir. aapt reads the icon out of the APK
 new_extensions: list[index_pb2.Extension] = []
+new_signing_keys: set[str] = set()
 
 for info_file in ARTIFACTS_DIR.glob("**/keiyoushi-source-info.json"):
     with info_file.open(encoding="utf-8") as f:
@@ -63,7 +121,9 @@ for info_file in ARTIFACTS_DIR.glob("**/keiyoushi-source-info.json"):
     apk = next((info_file.parent / "outputs/apk").glob("*/*.apk"))
 
     apk_name = apk.name.replace("-release.apk", ".apk")
-    (REPO_APK_DIR / apk_name).write_bytes(apk.read_bytes())
+    published_apk = REPO_APK_DIR / apk_name
+    published_apk.write_bytes(apk.read_bytes())
+    new_signing_keys.add(signing_key(published_apk))
 
     badging = subprocess.check_output(
         [aapt(), "dump", "--include-meta-data", "badging", apk]
@@ -127,12 +187,18 @@ for directory, keep in referenced.items():
             print(f"removing unreferenced {file.relative_to(REPO_DIR)}")
             file.unlink()
 
+# The index must carry the fingerprint of the key that actually signed the built APKs,
+# not a hardcoded one: the app refuses to install an APK signed by another key.
+# Nothing rebuilt keeps the published key, e.g. a run that only drops deleted extensions.
+if len(new_signing_keys) > 1:
+    sys.exit(f"Built APKs are signed with different keys: {sorted(new_signing_keys)}")
+
 index = index_pb2.Index(
     name="Rho",
-        badgeLabel="Rho",
-        signingKey="cbec121aa82ebb02aaa73806992e0368a97d47b5451ed6524816d03084c45905",
-        contact=index_pb2.Contact(
-            website="https://github.com/rho0908A/donghua-extensions"
+    badgeLabel="Rho",
+    signingKey=new_signing_keys.pop() if new_signing_keys else remote_proto.signingKey,
+    contact=index_pb2.Contact(
+        website="https://github.com/rho0908A/donghua-extensions"
     ),
     extensionList=index_pb2.ExtensionList(extensions=all_extensions),
 )
