@@ -1836,6 +1836,15 @@ command:
 $ ./gradlew src:<lang>:<source>:assembleDebug
 ```
 
+Release APKs for this repository are signed in CI with `signingkey.jks`, which is never committed.
+The maintainer stores it, and its passwords, as the `SIGNING_KEY`, `ALIAS`, `KEY_STORE_PASSWORD` and
+`KEY_PASSWORD` Actions secrets. One command creates them (in a codespace, on a computer, or in Termux
+on a phone) and keeps the key out of the repository:
+
+```console
+$ bash .github/scripts/setup-signing-key.sh
+```
+
 ## Submitting the changes
 
 When you feel confident about your changes, submit a new Pull Request for review. We encourage following a [GitHub Standard Fork & Pull Request Workflow](https://gist.github.com/Chaser324/ce0505fbed06b947d962); avoid committing directly to `master` and always create a new branch for your changes.
