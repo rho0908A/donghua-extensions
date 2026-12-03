@@ -107,7 +107,7 @@ conversation only; it doesn't apply to commit messages or PR descriptions.
 
 ## Porting upstream changes
 
-Build logic, CI, `core` and docs are mostly cherry-picked from the manga repos: `rho/tachiyomi-extensions` (a copy of
+Build logic, CI, `core` and docs are mostly cherry-picked from the manga repos: `yuzono/tachiyomi-extensions` (a copy of
 `keiyoushi/extensions-source`) and `Secozzi/aniyomi-extensions` – see the `cherrypick-log` skill. Pick with
 `git cherry-pick -x` so the message keeps its `(cherry picked from commit …)` line, and qualify the upstream PR reference
 in the subject – `(keiyoushi/extensions-source#16992)`, not a bare `(#16992)`, which GitHub would link to this repo's own

@@ -45,9 +45,9 @@ body:
       label: Acknowledgements
       description: Your issue will be closed if you haven't done these steps.
       options:
-        - label: I have checked that the extension does not already exist by searching the [extension listing](https://rho0908A.github.io/extensions-aniyomi/) and verified it does not appear there.
+        - label: I have checked that the extension does not already exist by searching the [extension listing](https://github.com/rho0908A/donghua-extensions/tree/repo/apk) and verified it does not appear there.
           required: true
-        - label: I have searched [existing issues](https://github.com/keiyoushi/extensions-source/issues) both open & closed, and confirm that this is a new unreported issue.
+        - label: I have searched [existing issues](https://github.com/rho0908A/donghua-extensions/issues) both open & closed, and confirm that this is a new unreported issue.
           required: true
         - label: I have written a meaningful title with the source name.
           required: true

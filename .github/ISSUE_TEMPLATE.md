@@ -6,7 +6,7 @@ I acknowledge that:
 - I have updated all extensions
 - If this is an issue with the app itself, that I should be opening an issue in App's support site.
 - I have searched the existing issues for duplicates
-- For source requests, I have checked the list of existing extensions including the multi-source spreadsheet: https://rho0908A.github.io/extensions-aniyomi/
+- For source requests, I have checked the list of existing extensions including the multi-source spreadsheet: https://github.com/rho0908A/donghua-extensions/tree/repo/apk
 
 **DELETE THIS SECTION IF YOU HAVE READ AND ACKNOWLEDGED IT**
 

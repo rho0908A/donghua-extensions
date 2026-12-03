@@ -7,7 +7,7 @@
     "name": "rho",
     "remote": "rho",
     "branch": "main",
-    "github": "rho/tachiyomi-extensions",
+    "github": "yuzono/tachiyomi-extensions",
     "exclude_only_paths": ["src/", "lib-multisrc/"],
     "repo_wide_min_modules": 5
   },

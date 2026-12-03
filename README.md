@@ -20,10 +20,9 @@ This repository contains the available extension catalogues for the [Anikku](htt
 
 ## How to add the repo
 
-**If you are new to repository/extensions, please read the [Rho Getting Started guide](https://rho0908A.github.io/docs/guides/getting-started#adding-the-extension-repo) first.**
+**If you are new to repository/extensions, add the repo with the URL below.**
 
-* You can add our repo by visiting the [Rho Website](https://rho0908A.github.io/add-repo-ani)
-* Otherwise, copy & paste the following URL:
+Copy & paste the following URL:
 
 ```html
 https://raw.githubusercontent.com/rho0908A/donghua-extensions/repo/index.min.json
@@ -31,7 +30,7 @@ https://raw.githubusercontent.com/rho0908A/donghua-extensions/repo/index.min.jso
 
 ### Manual downloads
 
-If you prefer to directly download the APK files, they are available via [website](https://rho0908A.github.io/extensions-aniyomi/) or directly in this GitHub repository in the [`repo` branch](https://github.com/rho0908A/donghua-extensions/tree/repo/apk).
+If you prefer to directly download the APK files, they are available directly in this GitHub repository in the [`repo` branch](https://github.com/rho0908A/donghua-extensions/tree/repo/apk).
 
 ## Requests
 

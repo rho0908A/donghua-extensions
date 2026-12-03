@@ -12,7 +12,7 @@ The upstreams:
 
 | Name | Branch | GitHub | What this repo takes from it |
 |------|--------|--------|------------------------------|
-| `rho` (main) | `rho/main` | `rho/tachiyomi-extensions` | The manga extensions repo, a copy of `keiyoushi/extensions-source` with its own commit hashes. Shared code only: `core/`, `lib/`, `gradle/`, `.github/`, `CONTRIBUTING.md`, build files. Its commits that only change `src/` or `lib-multisrc/` are left out unless they are [repo-wide](#repo-wide-commits) |
+| `rho` (main) | `rho/main` | `yuzono/tachiyomi-extensions` | The manga extensions repo, a copy of `keiyoushi/extensions-source` with its own commit hashes. Shared code only: `core/`, `lib/`, `gradle/`, `.github/`, `CONTRIBUTING.md`, build files. Its commits that only change `src/` or `lib-multisrc/` are left out unless they are [repo-wide](#repo-wide-commits) |
 | `@secozzi` (additional) | `@secozzi/master` | `Secozzi/aniyomi-extensions` | Anime extensions this repo also ships (`src/all/jellyfin`, `src/all/stremio`, `src/all/torbox`). Every commit is listed |
 
 The script decides everything that has a mechanical answer: the list itself, its order, the filters, matching
@@ -34,7 +34,7 @@ python3 .claude/skills/cherrypick-log/update_cherrypick_log.py mark 5e6f7a8b --s
 ```
 
 The upstream remotes named in `config.json` must exist:
-`git remote add rho https://github.com/rho/tachiyomi-extensions` and
+`git remote add rho https://github.com/yuzono/tachiyomi-extensions` and
 `git remote add @secozzi https://github.com/Secozzi/aniyomi-extensions`. The script fetches them itself
 unless you pass `--no-fetch`.
 

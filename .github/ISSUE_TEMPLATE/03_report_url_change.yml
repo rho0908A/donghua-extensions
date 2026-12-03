@@ -49,7 +49,7 @@ body:
           required: true
         - label: I have checked WebView to see the source's main URL is not up-to-date, or has to redirect into the new URL.
           required: true
-        - label: I have searched [existing issues](https://github.com/keiyoushi/extensions-source/issues/) both open & closed, and confirm that this is a new unreported issue.
+        - label: I have searched [existing issues](https://github.com/rho0908A/donghua-extensions/issues/) both open & closed, and confirm that this is a new unreported issue.
           required: true
         - label: I have written a short but informative title.
           required: true

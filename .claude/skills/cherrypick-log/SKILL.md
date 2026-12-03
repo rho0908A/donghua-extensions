@@ -16,7 +16,7 @@ Everything for this tool lives in this folder (`.claude/skills/cherrypick-log/`)
 
 The upstreams:
 
-- **rho** (`rho/main`, GitHub `rho/tachiyomi-extensions`): the manga extensions repo, a copy of
+- **rho** (`rho/main`, GitHub `yuzono/tachiyomi-extensions`): the manga extensions repo, a copy of
   `keiyoushi/extensions-source` with its own commit hashes. Its `(#N)` title refs are keiyoushi PR numbers. This repo
   takes its shared code (`core/`, `lib/`, `gradle/`, `.github/`, `CONTRIBUTING.md`, build files). Its commits that
   only change `src/` or `lib-multisrc/` (manga sources and themes) are left out, unless they touch at least

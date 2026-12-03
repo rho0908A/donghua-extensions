@@ -56,7 +56,7 @@ body:
           required: true
         - label: I have opened WebView to check that the source website is down.
           required: true
-        - label: I have searched [existing issues](https://github.com/keiyoushi/extensions-source/issues) both open & closed, and confirm that this is a new unreported issue.
+        - label: I have searched [existing issues](https://github.com/rho0908A/donghua-extensions/issues) both open & closed, and confirm that this is a new unreported issue.
           required: true
         - label: I have written a meaningful title with the source name.
           required: true

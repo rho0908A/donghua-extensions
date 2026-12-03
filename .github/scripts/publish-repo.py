@@ -132,7 +132,7 @@ index = index_pb2.Index(
         badgeLabel="Rho",
         signingKey="cbec121aa82ebb02aaa73806992e0368a97d47b5451ed6524816d03084c45905",
         contact=index_pb2.Contact(
-            website="https://rho0908A.github.io"
+            website="https://github.com/rho0908A/donghua-extensions"
     ),
     extensionList=index_pb2.ExtensionList(extensions=all_extensions),
 )

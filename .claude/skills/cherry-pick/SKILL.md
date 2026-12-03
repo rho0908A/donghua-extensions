@@ -11,7 +11,7 @@ step below before starting the next, and give one combined report at the end.
 
 The adaptation rules live in AGENTS.md, section **Porting upstream changes**. They win over anything here; this file
 is the procedure. The upstreams and their remotes are in `.claude/skills/cherrypick-log/config.json`:
-`rho` (`rho/main`, GitHub `rho/tachiyomi-extensions`, a copy of `keiyoushi/extensions-source` with its own
+`rho` (`rho/main`, GitHub `yuzono/tachiyomi-extensions`, a copy of `keiyoushi/extensions-source` with its own
 hashes) and `@secozzi` (`@secozzi/master`, GitHub `Secozzi/aniyomi-extensions`).
 
 Never pick onto `master`, never push, and never fix a bug you find while picking: report it (step 7) and let the user
@@ -190,7 +190,7 @@ step 1.
 - **Subject:** qualify a trailing `(#N)` so it doesn't link to this repo's PRs.
   - A rho commit whose message has a `(cherry picked from commit …)` line → `(keiyoushi/extensions-source#N)`.
   - A rho commit without one may be rho's own PR. Compare `gh pr view N -R keiyoushi/extensions-source` with
-    `gh pr view N -R rho/tachiyomi-extensions` and use the repo whose PR title matches.
+    `gh pr view N -R yuzono/tachiyomi-extensions` and use the repo whose PR title matches.
   - A @secozzi commit → `(Secozzi/aniyomi-extensions#N)`.
   - No number: leave the subject unchanged.
 - **Body:** keep upstream's body and every `(cherry picked from commit …)` line. If the pick folds in a change from
