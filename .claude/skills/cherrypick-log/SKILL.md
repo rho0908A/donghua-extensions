@@ -1,6 +1,6 @@
 ---
 name: cherrypick-log
-description: Update and review cherrypick_log.md, the todo list of upstream commits not yet cherry-picked into this repo's master. The upstreams are set in config.json (main yuzono/main, the manga extensions repo; additional @secozzi/master, Secozzi's anime extensions). Use when asked to refresh/update the cherry-pick log, list new upstream commits, resolve '?' (uncertain) entries by checking whether an upstream change is already in master, or sort the repo-wide yuzono commits that are kept although they only change src/ or lib-multisrc/.
+description: Update and review cherrypick_log.md, the todo list of upstream commits not yet cherry-picked into this repo's master. The upstreams are set in config.json (main rho/main, the manga extensions repo; additional @secozzi/master, Secozzi's anime extensions). Use when asked to refresh/update the cherry-pick log, list new upstream commits, resolve '?' (uncertain) entries by checking whether an upstream change is already in master, or sort the repo-wide rho commits that are kept although they only change src/ or lib-multisrc/.
 ---
 
 # Cherry-pick log: update + AI review
@@ -16,7 +16,7 @@ Everything for this tool lives in this folder (`.claude/skills/cherrypick-log/`)
 
 The upstreams:
 
-- **yuzono** (`yuzono/main`, GitHub `yuzono/tachiyomi-extensions`): the manga extensions repo, a copy of
+- **rho** (`rho/main`, GitHub `rho/tachiyomi-extensions`): the manga extensions repo, a copy of
   `keiyoushi/extensions-source` with its own commit hashes. Its `(#N)` title refs are keiyoushi PR numbers. This repo
   takes its shared code (`core/`, `lib/`, `gradle/`, `.github/`, `CONTRIBUTING.md`, build files). Its commits that
   only change `src/` or `lib-multisrc/` (manga sources and themes) are left out, unless they touch at least
@@ -51,11 +51,11 @@ If the user only asked to update, stop here.
 
 ## 2. Sort the repo-wide rows
 
-A yuzono commit that only changes `src/` / `lib-multisrc/` is kept when it touches at least `repo_wide_min_modules`
+A rho commit that only changes `src/` / `lib-multisrc/` is kept when it touches at least `repo_wide_min_modules`
 modules (an extension `src/<lang>/<name>` or a theme `lib-multisrc/<theme>`). Its Details start with
 `repo-wide: N modules, only under src, lib-multisrc`. One edit made across many sources can be a repo-wide change that
 this repo needs too (`refactor UrlActivities`, `Use our ratelimit implementation`, `Remove usage of okhttp internal
-variables`), but most such commits are bulk changes to yuzono's own manga sources. Run this step whenever you review the
+variables`), but most such commits are bulk changes to rho's own manga sources. Run this step whenever you review the
 log, before section 3, and when the user asks for it.
 
 1. List the rows not reviewed yet:
@@ -84,14 +84,14 @@ log, before section 3, and when the user asks for it.
 
 ```bash
 python3 $P uncertain --json                      # '?' rows not yet AI-reviewed
-python3 $P uncertain --json --repo yuzono --limit 20
-python3 $P uncertain --json --include-empty --repo yuzono --limit 30   # only when the user asks
+python3 $P uncertain --json --repo rho --limit 20
+python3 $P uncertain --json --include-empty --repo rho --limit 30   # only when the user asks
 ```
 
 Rows whose Notes already contain `AI checked` are skipped (use `--include-reviewed` to redo them).
-Rows are newest first by commit time, yuzono and @secozzi interleaved. A `↳ @secozzi` row is @secozzi's copy of the
-yuzono commit named in its Details (`pick of yuzono …`), listed at its own time. Both share one status, so
-review the yuzono commit once and mark both rows. The two upstreams share no commits so far, so such rows are rare.
+Rows are newest first by commit time, rho and @secozzi interleaved. A `↳ @secozzi` row is @secozzi's copy of the
+rho commit named in its Details (`pick of rho …`), listed at its own time. Both share one status, so
+review the rho commit once and mark both rows. The two upstreams share no commits so far, so such rows are rare.
 
 ## 4. Review each row
 
@@ -111,9 +111,9 @@ For upstream commit `H` (already fetched locally):
      when the left-out changes reached `master` another way, or don't apply here (manga-only code, a dependency this
      repo doesn't use; say which in the note). Otherwise keep **?** with a note naming what is missing.
 3. Otherwise, search `master` for the change itself:
-   - A yuzono `(#N)` is a keiyoushi PR. `master` often records picks as `keiyoushi/extensions-source#N`, sometimes
+   - A rho `(#N)` is a keiyoushi PR. `master` often records picks as `keiyoushi/extensions-source#N`, sometimes
      inside a squashed commit: `git log master --oneline --grep='extensions-source#<N>'`.
-   - `git grep -n -F '<distinctive added line>' master -- <path>`. Shared code keeps yuzono's paths (`core/`, `lib/`,
+   - `git grep -n -F '<distinctive added line>' master -- <path>`. Shared code keeps rho's paths (`core/`, `lib/`,
      `gradle/`, `.github/`), but code that deals with sources is adapted to anime: `SManga` / `SChapter` /
      `MangasPage` / `HttpSource` become `SAnime` / `SEpisode` / `AnimesPage` / `AnimeHttpSource`, chapters become
      episodes, and the package `eu.kanade.tachiyomi.extension` becomes `eu.kanade.tachiyomi.animeextension`.

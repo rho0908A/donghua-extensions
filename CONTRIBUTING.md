@@ -5,7 +5,7 @@ it carefully** if you are a new contributor or lack experience with the required
 and knowledge.
 
 This guide is not definitive and is updated over time. If you find any issues, feel
-free to report them through a [Meta Issue](https://github.com/yuzono/anime-extensions/issues/new?assignees=&labels=Meta+request&template=06_request_meta.yml)
+free to report them through a [Meta Issue](https://github.com/rho0908A/donghua-extensions/issues/new?assignees=&labels=Meta+request&template=06_request_meta.yml)
 or fix them directly by submitting a Pull Request.
 
 ## Table of Contents
@@ -125,7 +125,7 @@ navigate and build. This will also reduce disk usage and network traffic.
 
    ```bash
    git clone --filter=blob:none --sparse <fork-repo-url>
-   cd anime-extensions/
+   cd donghua-extension/
    ```
 
 2. Configure sparse checkout.
@@ -184,7 +184,7 @@ navigate and build. This will also reduce disk usage and network traffic.
 
    ```bash
    # add upstream
-   git remote add upstream <yuzono-url>
+   git remote add upstream <rho-url>
    # optionally disable push to upstream
    git remote set-url --push upstream no_pushing
    # optionally fetch master only (ignore all other branches)
@@ -223,8 +223,8 @@ and [negative refspecs](https://github.blog/2020-10-19-git-2-29-released/#user-c
 
 ## Getting help
 
-- Join [the Discord server](https://discord.gg/85MZhUX688) for online help and to ask questions during
-  development. Please ask questions in the `#dev` channel.
+- Open an [issue](https://github.com/rho0908A/donghua-extensions/issues) for online help and to ask
+  questions during development.
 - There are features and tricks not explored in this document; refer to existing
   extension code for examples.
 
@@ -335,7 +335,7 @@ plugins {
     alias(kei.plugins.extension)
 }
 
-yuzono {
+rho {
     name = "Example" // Replace with your actual source name
     versionCode = 1
     contentWarning = ContentWarning.NSFW // Options: ContentWarning.SAFE, ContentWarning.MIXED, ContentWarning.NSFW
@@ -366,7 +366,7 @@ The extension's version name is generated automatically by concatenating `libVer
 With the example used above, the version would be `14.1`.
 
 > [!NOTE]
-> `className` in the `yuzono {}` block is the legacy way to load a hand-written source class, such as an
+> `className` in the `rho {}` block is the legacy way to load a hand-written source class, such as an
 > `AnimeSourceFactory`. Only `src/all/jellyfin` still uses it; every other extension declares its sources with
 > `source {}` and a `@Source` class. Nothing is generated for a `className`, but it still needs `source {}` blocks: they
 > only describe its sources (`name`, `lang`, `id`, `baseUrl`) for the repo index, so keep them in step with the class.
@@ -498,7 +498,7 @@ Use several `source {}` blocks instead of an `AnimeSourceFactory`. The generated
 one subclass of your `@Source` class per block:
 
 ```kotlin
-yuzono {
+rho {
     // ...
 
     listOf("en", "ja").forEach {
@@ -544,16 +544,16 @@ use case. Each lib is self-documented via KDoc comments and/or a README in its o
 
 | Module                                                                                              | Description                                                                             |
 |-----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
-| [`lib-cryptoaes`](https://github.com/yuzono/anime-extensions/tree/master/lib/cryptoaes)             | AES-CBC decryption compatible with CryptoJS; JSFuck deobfuscation                       |
-| [`lib-dataimage`](https://github.com/yuzono/anime-extensions/tree/master/lib/dataimage)             | Decodes base64 `data:image` strings into mock URLs that OkHttp can handle               |
-| [`lib-i18n`](https://github.com/yuzono/anime-extensions/tree/master/lib/i18n)                       | Internationalization helper (`Intl`) for multi-language UI strings in extensions        |
-| [`lib-lzstring`](https://github.com/yuzono/anime-extensions/tree/master/lib/lzstring)               | LZ-String decompression and compression                                                 |
-| [`lib-randomua`](https://github.com/yuzono/anime-extensions/tree/master/lib/randomua)               | Fetches and rotates real-world User-Agent strings (requires overriding `getAnimeUrl()`) |
-| [`lib-seedrandom`](https://github.com/yuzono/anime-extensions/tree/master/lib/seedrandom)           | Seeded deterministic pseudo-random number generation (ARC4-based)                       |
-| [`lib-synchrony`](https://github.com/yuzono/anime-extensions/tree/master/lib/synchrony)             | JavaScript deobfuscation via the Synchrony engine (QuickJS sandbox)                     |
-| [`lib-textinterceptor`](https://github.com/yuzono/anime-extensions/tree/master/lib/textinterceptor) | Renders plain text or HTML as a PNG image page                                          |
-| [`lib-unpacker`](https://github.com/yuzono/anime-extensions/tree/master/lib/unpacker)               | Unpacks Dean Edwards-packed JavaScript; substring extraction helpers                    |
-| [`lib-zipinterceptor`](https://github.com/yuzono/anime-extensions/tree/master/lib/zipinterceptor)   | Decodes, stitches, and processes multi-page ZIP/AVIF/SVG image archives                 |
+| [`lib-cryptoaes`](https://github.com/rho0908A/donghua-extensions/tree/master/lib/cryptoaes)             | AES-CBC decryption compatible with CryptoJS; JSFuck deobfuscation                       |
+| [`lib-dataimage`](https://github.com/rho0908A/donghua-extensions/tree/master/lib/dataimage)             | Decodes base64 `data:image` strings into mock URLs that OkHttp can handle               |
+| [`lib-i18n`](https://github.com/rho0908A/donghua-extensions/tree/master/lib/i18n)                       | Internationalization helper (`Intl`) for multi-language UI strings in extensions        |
+| [`lib-lzstring`](https://github.com/rho0908A/donghua-extensions/tree/master/lib/lzstring)               | LZ-String decompression and compression                                                 |
+| [`lib-randomua`](https://github.com/rho0908A/donghua-extensions/tree/master/lib/randomua)               | Fetches and rotates real-world User-Agent strings (requires overriding `getAnimeUrl()`) |
+| [`lib-seedrandom`](https://github.com/rho0908A/donghua-extensions/tree/master/lib/seedrandom)           | Seeded deterministic pseudo-random number generation (ARC4-based)                       |
+| [`lib-synchrony`](https://github.com/rho0908A/donghua-extensions/tree/master/lib/synchrony)             | JavaScript deobfuscation via the Synchrony engine (QuickJS sandbox)                     |
+| [`lib-textinterceptor`](https://github.com/rho0908A/donghua-extensions/tree/master/lib/textinterceptor) | Renders plain text or HTML as a PNG image page                                          |
+| [`lib-unpacker`](https://github.com/rho0908A/donghua-extensions/tree/master/lib/unpacker)               | Unpacks Dean Edwards-packed JavaScript; substring extraction helpers                    |
+| [`lib-zipinterceptor`](https://github.com/rho0908A/donghua-extensions/tree/master/lib/zipinterceptor)   | Decodes, stitches, and processes multi-page ZIP/AVIF/SVG image archives                 |
 
 > [!IMPORTANT]
 > If your module uses `:lib:randomua`, the Spotless check requires your extension to override the `getAnimeUrl()` method in your main class, or the build will fail.
@@ -587,7 +587,7 @@ directly using.
 
 #### i18n library
 
-[`lib-i18n`](https://github.com/yuzono/anime-extensions/tree/master/lib/i18n) is a library for handling
+[`lib-i18n`](https://github.com/rho0908A/donghua-extensions/tree/master/lib/i18n) is a library for handling
 internationalization in the sources. It allows loading `.properties` files with messages located under
 the `assets/i18n` folder of each extension, that can be used to translate strings under the source.
 
@@ -1077,7 +1077,7 @@ When writing a new extension, or migrating an existing one:
   `AniSource`); implement [seasons](#seasons) (`fetchAnimeSeasonUpdate`) only if the site needs them.
   On a theme, use the theme's own hooks.
 - Build videos with the [new `Video` constructor](#hosters-and-videos).
-- Set `libVersion = "16"` in the `yuzono` block of `build.gradle.kts`, and bump the version code as usual.
+- Set `libVersion = "16"` in the `rho` block of `build.gradle.kts`, and bump the version code as usual.
   This also applies when only the extension implements the hoster flow on top of a theme that still
   uses a shim, as `src/pt/animeito` does.
 
@@ -1413,10 +1413,10 @@ open class UriPartFilter(displayName: String, private val vals: Array<Pair<Strin
 
 Extensions can handle URLs from browsers or other apps by declaring deeplinks in `build.gradle.kts`. When a matching URL is opened on the device, Anikku launches and receives the URL as a search query.
 
-Add one or more `deeplink {}` blocks inside the `yuzono {}` block:
+Add one or more `deeplink {}` blocks inside the `rho {}` block:
 
 ```kotlin
-yuzono {
+rho {
     name = "My Source"
     // ...
 
@@ -1507,7 +1507,7 @@ If not set, it defaults to `ALWAYS_UPDATE`.
 
 If existing sources change their names on the website, you must explicitly set the `id` to the previous value to reflect these changes correctly. Otherwise, it will change based on the new `name` value, forcing users to re-migrate to the source.
 
-To get the current `id` value before a name change, search the source name in the [repository JSON file](https://github.com/yuzono/anime-repo/blob/repo/index.json)
+To get the current `id` value before a name change, search the source name in the [repository JSON file](https://github.com/rho0908A/donghua-extensions/blob/repo/index.json)
 under the `sources` attribute of the extension.
 
 Set `id` directly in the `source {}` block:
@@ -1571,7 +1571,7 @@ plugins {
     alias(kei.plugins.multisrc)
 }
 
-yuzono {
+rho {
     baseVersionCode = 1
     libVersion = "14"
 }
@@ -1580,7 +1580,7 @@ yuzono {
 If the CMS generates URLs with a consistent structure shared by all sites built on it, you can declare deeplinks here as well. Every extension using this theme inherits them automatically:
 
 ```kotlin
-yuzono {
+rho {
     baseVersionCode = 1
     libVersion = "14"
 
@@ -1630,7 +1630,7 @@ plugins {
     alias(kei.plugins.extension)
 }
 
-yuzono {
+rho {
     name = "Example" // Replace with your actual source name
     theme = "example" // Replace with your actual theme name
     versionCode = 1

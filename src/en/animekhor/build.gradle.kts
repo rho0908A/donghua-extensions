@@ -4,9 +4,9 @@ plugins {
     alias(kei.plugins.extension)
 }
 
-yuzono {
+rho {
     name = "AnimeKhor"
-    versionCode = 23
+    versionCode = 24
     contentWarning = ContentWarning.SAFE
     libVersion = "14"
     theme = "animestream"

@@ -2,7 +2,7 @@ plugins {
     alias(kei.plugins.multisrc)
 }
 
-yuzono {
+rho {
     baseVersionCode = 4
     libVersion = "14"
 }

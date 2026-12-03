@@ -6,7 +6,7 @@ dependencies {
     api(project(":lib:playlistutils"))
 }
 
-yuzono {
+rho {
     baseVersionCode = 10
     libVersion = "16"
 }

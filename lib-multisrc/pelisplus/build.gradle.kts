@@ -25,7 +25,7 @@ dependencies {
     api(project(":lib:vidhideextractor"))
 }
 
-yuzono {
+rho {
     baseVersionCode = 14
     libVersion = "14"
 }

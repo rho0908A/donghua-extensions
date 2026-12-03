@@ -6,7 +6,7 @@ dependencies {
     api(project(":lib:dopeflixextractor"))
 }
 
-yuzono {
+rho {
     baseVersionCode = 27
     libVersion = "14"
 }

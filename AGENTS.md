@@ -6,7 +6,7 @@
 
 ## Project
 
-Yuzono Anikku/Aniyomi anime extensions – Kotlin + Jsoup/OkHttp scrapers. Each extension is a Gradle module `src/<lang>/<source>`; shared CMS logic lives as themes in `lib-multisrc/<theme>`; shared helpers in `lib/` and `core` (`keiyoushi.utils`, `keiyoushi.network`).
+Rho Anikku/Aniyomi anime extensions – Kotlin + Jsoup/OkHttp scrapers. Each extension is a Gradle module `src/<lang>/<source>`; shared CMS logic lives as themes in `lib-multisrc/<theme>`; shared helpers in `lib/` and `core` (`keiyoushi.utils`, `keiyoushi.network`).
 
 ## Commands
 
@@ -47,9 +47,9 @@ loadIndividualExtension("en", "miruro")
 
 ## Structure
 
-- `src/<lang>/<source>/build.gradle.kts` – extension metadata in the `yuzono { }` block (`name`, `versionCode`, `contentWarning`, `libVersion`, optional `theme`, `torrent`, `deeplink { }`) and one `source { }` block per source (`lang`, `baseUrl` – static `baseUrl = "…"`, `baseUrl { mirrors("…", …) }` (or `mirrors("label" to "…", …)` for labeled entries) or `baseUrl { custom("…") }` – and optional `name`, `id`, `versionId`). The source class is `@Source abstract class` with no `lang`/`id`/`versionId` overrides, which KSP rejects; it may override `name`, or `baseUrl` over a static `baseUrl`, and codegen then skips that property, but this is discouraged. KSP generates `ExtensionGenerated` from the blocks (`CONTRIBUTING.md#source-declaration`). Every extension needs at least one `source { }` block. Only `src/all/jellyfin` still sets the legacy `className`, which loads a hand-written class (its factory) instead: nothing is generated, and its `source { }` blocks only describe the sources for the repo index, so keep them in step with the class
+- `src/<lang>/<source>/build.gradle.kts` – extension metadata in the `rho { }` block (`name`, `versionCode`, `contentWarning`, `libVersion`, optional `theme`, `torrent`, `deeplink { }`) and one `source { }` block per source (`lang`, `baseUrl` – static `baseUrl = "…"`, `baseUrl { mirrors("…", …) }` (or `mirrors("label" to "…", …)` for labeled entries) or `baseUrl { custom("…") }` – and optional `name`, `id`, `versionId`). The source class is `@Source abstract class` with no `lang`/`id`/`versionId` overrides, which KSP rejects; it may override `name`, or `baseUrl` over a static `baseUrl`, and codegen then skips that property, but this is discouraged. KSP generates `ExtensionGenerated` from the blocks (`CONTRIBUTING.md#source-declaration`). Every extension needs at least one `source { }` block. Only `src/all/jellyfin` still sets the legacy `className`, which loads a hand-written class (its factory) instead: nothing is generated, and its `source { }` blocks only describe the sources for the repo index, so keep them in step with the class
 - `src/<lang>/<source>/src/eu/kanade/tachiyomi/animeextension/<lang>/<source>/` – source code (package must match)
-- `lib-multisrc/<theme>/build.gradle.kts` – theme base (`alias(kei.plugins.multisrc)`, `yuzono { baseVersionCode; libVersion; deeplink { } }`)
+- `lib-multisrc/<theme>/build.gradle.kts` – theme base (`alias(kei.plugins.multisrc)`, `rho { baseVersionCode; libVersion; deeplink { } }`)
 - `lib-multisrc/<theme>/src/.../multisrc/<theme>/` – abstract theme class `extends AnimeHttpSource`
 - `lib/` – reusable libs (`lib-cryptoaes`, `lib-playlistutils`, extractors, etc.)
 - `core` – `keiyoushi.utils` (`parseAs`, `toJsonRequestBody`, `tryParse`, `extractNextJs`, `absUrl`) and `keiyoushi.network` (`rateLimit`, `addCookie`, `OkHttpClient.get`/`post`) – use these, no custom JSON/regex/date/interceptor helpers
@@ -107,7 +107,7 @@ conversation only; it doesn't apply to commit messages or PR descriptions.
 
 ## Porting upstream changes
 
-Build logic, CI, `core` and docs are mostly cherry-picked from the manga repos: `yuzono/tachiyomi-extensions` (a copy of
+Build logic, CI, `core` and docs are mostly cherry-picked from the manga repos: `rho/tachiyomi-extensions` (a copy of
 `keiyoushi/extensions-source`) and `Secozzi/aniyomi-extensions` – see the `cherrypick-log` skill. Pick with
 `git cherry-pick -x` so the message keeps its `(cherry picked from commit …)` line, and qualify the upstream PR reference
 in the subject – `(keiyoushi/extensions-source#16992)`, not a bare `(#16992)`, which GitHub would link to this repo's own
@@ -117,9 +117,9 @@ PR. Keep upstream's code and layout so later picks still apply, and change only 
   `tachiyomi.animeextension.*` meta-data, icon names); `Source`/`HttpSource`/`SManga`/`SChapter`/`fetchSearchManga`
   → `AnimeSource`/`AnimeHttpSource`/`SAnime`/`SEpisode`/`getSearchAnime`; intent action `eu.kanade.tachiyomi.SEARCH`
   → `eu.kanade.tachiyomi.ANIMESEARCH`; manga wording in docs → anime/episode wording.
-- **keiyoushi/yuzono manga → Aniyomi:** `Tachiyomi: <name>` / `tachiyomi-<lang>.<ext>-v….apk` → `Aniyomi: <name>` /
-  `aniyomi-…`; keiyoushi or manga-repo URLs, store name, badge and signing key → this repo's (`yuzono/anime-repo`,
-  `Yūzōnō`); the Gradle DSL block is `yuzono { }` here, `keiyoushi { }` upstream.
+- **keiyoushi/rho manga → Aniyomi:** `Tachiyomi: <name>` / `tachiyomi-<lang>.<ext>-v….apk` → `Aniyomi: <name>` /
+  `aniyomi-…`; keiyoushi or manga-repo URLs, store name, badge and signing key → this repo's (`rho0908A/donghua-extensions`,
+  `Rho`); the Gradle DSL block is `rho { }` here, `keiyoushi { }` upstream.
 - **Versions:** `libVersion` is `"14"`/`"16"` (versionName `<lib>.<code>`), not upstream's `"1.4"`; drop KMK-only
   fields (`kmkVersionCode`, `// KMK -->` blocks).
 - **Index schema:** `.github/scripts/index_pb2.py` follows the Aniyomi spec (`aniyomiorg/extensions-lib`
@@ -130,7 +130,7 @@ PR. Keep upstream's code and layout so later picks still apply, and change only 
   pick makes to `build_push.yml`.
 
 **Torrent is the exception:** it is anime-only and has no manga counterpart, so no upstream change carries it – keep it
-when resolving conflicts and add it to any rewritten script. `torrent = true` in `yuzono { }` → the
+when resolving conflicts and add it to any rewritten script. `torrent = true` in `rho { }` → the
 `tachiyomi.animeextension.torrent` meta-data (Anikku's `ExtensionLoader`), and `isTorrent` in `keiyoushi-source-info.json`
 → `torrent` in `index.min.json` (Anikku's `ExtensionApi`) and `isTorrent` in `index.json`/`index.pb`.
 
@@ -179,7 +179,7 @@ From `.github/workflows/build_pull_request.yml` + `.github/scripts/`:
   their APKs and icons. A full rebuild happens when a core file changes (`CORE_FILES_REGEX`: `common/`,
   `compiler/`, `core/`, `extensions-lib/`, `gradle/`, the root build files, `.github/scripts`), on a manual run of `build_push.yml`
   with `full_rebuild`, and when no earlier successful run is found.
-- Head-commit message prefixes: `[skip bumping version]` skips the auto-bump; `[skip yuzono ci]` skips
+- Head-commit message prefixes: `[skip bumping version]` skips the auto-bump; `[skip rho ci]` skips
   the bump *and* the build, except in a manual `full_rebuild` run, which still builds.
 
 ## Boundaries

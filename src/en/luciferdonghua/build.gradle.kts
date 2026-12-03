@@ -4,9 +4,9 @@ plugins {
     alias(kei.plugins.extension)
 }
 
-yuzono {
+rho {
     name = "LuciferDonghua"
-    versionCode = 21
+    versionCode = 22
     contentWarning = ContentWarning.SAFE
     libVersion = "14"
     theme = "animestream"

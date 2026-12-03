@@ -7,7 +7,7 @@ root) of upstream commits that may still need to be cherry-picked into this fork
 
 How it works (full explanation in README.md next to this file):
 
-* Upstreams are set in ``config.json``: one ``main_upstream`` (the *primary*, here yuzono)
+* Upstreams are set in ``config.json``: one ``main_upstream`` (the *primary*, here rho)
   and one or more ``additional_upstreams`` (*secondaries*, here @secozzi), whose commits
   are paired with the primary's.
 * Only non-merge commits whose committer date is on/after ``since`` are listed. ``since`` is
@@ -187,7 +187,7 @@ class Commit:
     committer: str
     committer_email: str
     message: str
-    repo: str = ""  # upstream name, e.g. "yuzono"
+    repo: str = ""  # upstream name, e.g. "rho"
     time: int = 0  # committer time (Unix seconds); orders the list
     subject: str = field(init=False)
     norm: str = field(init=False)

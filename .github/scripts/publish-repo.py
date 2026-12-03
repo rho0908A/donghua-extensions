@@ -33,8 +33,8 @@ REPO_ICON_DIR = REPO_DIR / "icon"
 REPO_APK_DIR.mkdir(parents=True, exist_ok=True)
 REPO_ICON_DIR.mkdir(parents=True, exist_ok=True)
 
-APK_BASE_URL = "https://cdn.jsdelivr.net/gh/yuzono/anime-repo@repo/apk"
-ICON_BASE_URL = "https://cdn.jsdelivr.net/gh/yuzono/anime-repo@repo/icon"
+APK_BASE_URL = "https://cdn.jsdelivr.net/gh/rho0908A/donghua-extensions@repo/apk"
+ICON_BASE_URL = "https://cdn.jsdelivr.net/gh/rho0908A/donghua-extensions@repo/icon"
 
 to_delete: list[str] = json.loads(sys.argv[1])
 # Every extension was rebuilt from scratch: the build output is the source of truth, so
@@ -128,11 +128,11 @@ for directory, keep in referenced.items():
             file.unlink()
 
 index = index_pb2.Index(
-    name="Yūzōnō",
-        badgeLabel="Yū",
+    name="Rho",
+        badgeLabel="Rho",
         signingKey="cbec121aa82ebb02aaa73806992e0368a97d47b5451ed6524816d03084c45905",
         contact=index_pb2.Contact(
-            website="https://yuzono.github.io", discord="https://discord.gg/85MZhUX688"
+            website="https://rho0908A.github.io"
     ),
     extensionList=index_pb2.ExtensionList(extensions=all_extensions),
 )

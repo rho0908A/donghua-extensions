@@ -2,9 +2,9 @@
 
 |                                                                                                                          Install on Anikku                                                                                                                           |                                            Build                                             |                                                                                 Discord                                                                                 |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|:--------------------------------------------------------------------------------------------:|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| [![Install](https://img.shields.io/badge/Click%20here%20to%20install%20repo-gray?style=flat&labelColor=red)](https://intradeus.github.io/http-protocol-redirector/?r=aniyomi://add-repo?url=https://raw.githubusercontent.com/yuzono/anime-repo/repo/index.min.json) | ![CI](https://github.com/yuzono/anime-extensions/actions/workflows/build_push.yml/badge.svg) | [![Discord](https://img.shields.io/discord/1377136877491982366.svg?label=&labelColor=6A7EC2&color=7389D8&logo=discord&logoColor=FFFFFF)](https://discord.gg/85MZhUX688) |
+| [![Install](https://img.shields.io/badge/Click%20here%20to%20install%20repo-gray?style=flat&labelColor=red)](https://intradeus.github.io/http-protocol-redirector/?r=aniyomi://add-repo?url=https://raw.githubusercontent.com/rho0908A/donghua-extensions/repo/index.min.json) | ![CI](https://github.com/rho0908A/donghua-extensions/actions/workflows/build_push.yml/badge.svg) | [![GitHub](https://img.shields.io/badge/repo-donghua--extension-blue?style=flat&logo=github)](https://github.com/rho0908A/donghua-extensions) |
 
-![Visitor Count](https://count.getloli.com/get/@yuzono?theme=capoo-2)
+![Visitor Count](https://count.getloli.com/get/@rho?theme=capoo-2)
 </div>
 
 # ![app icon](./.github/readme-images/app-icon.png) Anikku/Animiru Extensions
@@ -20,22 +20,22 @@ This repository contains the available extension catalogues for the [Anikku](htt
 
 ## How to add the repo
 
-**If you are new to repository/extensions, please read the [Yūzōnō Getting Started guide](https://yuzono.github.io/docs/guides/getting-started#adding-the-extension-repo) first.**
+**If you are new to repository/extensions, please read the [Rho Getting Started guide](https://rho0908A.github.io/docs/guides/getting-started#adding-the-extension-repo) first.**
 
-* You can add our repo by visiting the [Yūzōnō Website](https://yuzono.github.io/add-repo-ani)
+* You can add our repo by visiting the [Rho Website](https://rho0908A.github.io/add-repo-ani)
 * Otherwise, copy & paste the following URL:
 
 ```html
-https://raw.githubusercontent.com/yuzono/anime-repo/repo/index.min.json
+https://raw.githubusercontent.com/rho0908A/donghua-extensions/repo/index.min.json
 ```
 
 ### Manual downloads
 
-If you prefer to directly download the APK files, they are available via [website](https://yuzono.github.io/extensions-aniyomi/) or directly in this GitHub repository in the [`repo` branch](https://github.com/yuzono/anime-repo/tree/repo/apk).
+If you prefer to directly download the APK files, they are available via [website](https://rho0908A.github.io/extensions-aniyomi/) or directly in this GitHub repository in the [`repo` branch](https://github.com/rho0908A/donghua-extensions/tree/repo/apk).
 
 ## Requests
 
-To request a new source or bug fix, [create an issue](https://github.com/yuzono/aniyomi-extensions/issues/new/choose).
+To request a new source or bug fix, [create an issue](https://github.com/rho0908A/donghua-extensions/issues/new/choose).
 
 Please note that creating an issue does not mean that the source will be added or fixed in a timely
 fashion, because the work is volunteer-based. Some sources may also be impossible to do or prohibitively
@@ -48,7 +48,7 @@ Issues are up-for-grabs for any developer if there is no assigned user already.
 
 Contributions are welcome!
 
-Check out the repo's [issue backlog](https://github.com/yuzono/anime-extensions/issues) for source requests and bug reports.
+Check out the repo's [issue backlog](https://github.com/rho0908A/donghua-extensions/issues) for source requests and bug reports.
 
 To get started with development, see [CONTRIBUTING.md](./CONTRIBUTING.md).
 

@@ -24,7 +24,7 @@ class ThemePlugin : Plugin<Project> {
             alias(kei.plugins.spotless)
         }
 
-        val keiyoushi = extensions.create<KeiyoushiThemeExtension>("yuzono")
+        val keiyoushi = extensions.create<KeiyoushiThemeExtension>("rho")
 
         android {
             namespace = "eu.kanade.tachiyomi.multisrc.${project.name}"

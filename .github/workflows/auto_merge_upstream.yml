@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   update-kohi-den:
-    if: github.repository == 'yuzono/anime-extensions'
+    if: github.repository == 'rho0908A/donghua-extensions'
     name: Update Kohi-den
     runs-on: ubuntu-latest
 

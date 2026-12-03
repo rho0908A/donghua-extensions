@@ -200,7 +200,7 @@ if __name__ == "__main__":
         f.write("plugins {\n")
         f.write("\talias(kei.plugins.extension)\n")
         f.write("}\n\n")
-        f.write("yuzono {\n")
+        f.write("rho {\n")
         f.write(f'\tname = "{args.extname}"\n')
 
         if args.multisrc:

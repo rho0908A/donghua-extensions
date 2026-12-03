@@ -45,7 +45,7 @@ class ExtensionPlugin : Plugin<Project> {
             alias(kei.plugins.spotless)
         }
 
-        val keiyoushi = extensions.create<KeiyoushiExtension>("yuzono")
+        val keiyoushi = extensions.create<KeiyoushiExtension>("rho")
         val applicationIdSuffix = "${project.parent?.name}.${project.name}"
 
         android {

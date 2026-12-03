@@ -5,7 +5,7 @@ package eu.kanade.tachiyomi.animesource
  * that supports multiple languages or mirrors of the same website.
  *
  * **Note:** Prefer several `source { }` blocks with a `@Source` class. A legacy factory is set with
- * `className` in the `yuzono { }` block, with `source { }` blocks matching its sources for the index.
+ * `className` in the `rho { }` block, with `source { }` blocks matching its sources for the index.
  *
  * **Example usage:**
  * ```kotlin

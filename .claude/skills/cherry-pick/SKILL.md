@@ -1,6 +1,6 @@
 ---
 name: cherry-pick
-description: Cherry-pick one or more upstream commits (yuzono/main, the manga extensions repo, or @secozzi/master) into the current branch, adapt them for this anime repo following AGENTS.md "Porting upstream changes", refuse (and argue strongly against) any pick that would break the Anikku app unless the user explicitly confirms, mark them O in cherrypick_log.md in the same commit, verify the result, and report later upstream commits that fix bugs in the picked commit, any bug that has no upstream fix (without fixing it), and whether the pick belongs in the current PR, a separate PR, or a PR that must wait for earlier commits to be published. Use when asked to cherry-pick, pick, port or bring over an upstream commit by hash.
+description: Cherry-pick one or more upstream commits (rho/main, the manga extensions repo, or @secozzi/master) into the current branch, adapt them for this anime repo following AGENTS.md "Porting upstream changes", refuse (and argue strongly against) any pick that would break the Anikku app unless the user explicitly confirms, mark them O in cherrypick_log.md in the same commit, verify the result, and report later upstream commits that fix bugs in the picked commit, any bug that has no upstream fix (without fixing it), and whether the pick belongs in the current PR, a separate PR, or a PR that must wait for earlier commits to be published. Use when asked to cherry-pick, pick, port or bring over an upstream commit by hash.
 argument-hint: <upstream-commit> [<upstream-commit>...]
 ---
 
@@ -11,7 +11,7 @@ step below before starting the next, and give one combined report at the end.
 
 The adaptation rules live in AGENTS.md, section **Porting upstream changes**. They win over anything here; this file
 is the procedure. The upstreams and their remotes are in `.claude/skills/cherrypick-log/config.json`:
-`yuzono` (`yuzono/main`, GitHub `yuzono/tachiyomi-extensions`, a copy of `keiyoushi/extensions-source` with its own
+`rho` (`rho/main`, GitHub `rho/tachiyomi-extensions`, a copy of `keiyoushi/extensions-source` with its own
 hashes) and `@secozzi` (`@secozzi/master`, GitHub `Secozzi/aniyomi-extensions`).
 
 Never pick onto `master`, never push, and never fix a bug you find while picking: report it (step 7) and let the user
@@ -23,8 +23,8 @@ name a commit to the user, give its short hash and then its subject in parenthes
 
 1. The current branch is not `master`. Otherwise stop and ask.
 2. Resolve the hash: `git rev-parse --verify '<hash>^{commit}'`, then `git branch -r --contains <hash>` must list
-   `yuzono/main` or `@secozzi/master`. If it isn't found, `git fetch yuzono` / `git fetch @secozzi` and retry. A
-   keiyoushi hash is not in either branch: find yuzono's copy with `git log yuzono/main --format=%H --grep=<hash>`.
+   `rho/main` or `@secozzi/master`. If it isn't found, `git fetch rho` / `git fetch @secozzi` and retry. A
+   keiyoushi hash is not in either branch: find rho's copy with `git log rho/main --format=%H --grep=<hash>`.
 3. Look up its row in the working tree's `cherrypick_log.md` (`grep "commit/<full-hash>" cherrypick_log.md`), so
    notes that aren't committed yet count too.
    - `O`: already picked. Stop and say where (`git log --oneline -i --grep=<first 7 characters of the hash>`; a
@@ -36,7 +36,7 @@ name a commit to the user, give its short hash and then its subject in parenthes
      (`git diff <hash> HEAD -- <files>`; lines it adds that show as removed aren't here yet), say what is already
      here, and ask before picking.
    - `X`: show the note and ask before picking.
-   - No row: say so (the log's filters drop yuzono commits that only change `src/` or `lib-multisrc/`) and go on.
+   - No row: say so (the log's filters drop rho commits that only change `src/` or `lib-multisrc/`) and go on.
 4. Read the row's **Notes** whatever its status. They can hold a decision made earlier for this commit, such as
    "fold in `mtime=0` from …" or "don't pick just for …". Follow it as part of this pick and say that you did. If a
    note contradicts the request, ask.
@@ -56,7 +56,7 @@ start the note with `AI checked`, which is reserved for review verdicts.
 ## 1. Read it before picking
 
 - `git show --stat <hash>`, then the whole `git show <hash>`. Note the subject's `(#N)`, and whether the upstream
-  message itself has a `(cherry picked from commit …)` line, which means yuzono copied it from keiyoushi.
+  message itself has a `(cherry picked from commit …)` line, which means rho copied it from keiyoushi.
 - Sort the touched files:
   - **Shared and present here** (`core/`, `lib/`, `compiler/`, `common/`, `gradle/`, `.github/`, `CONTRIBUTING.md`,
     root build files): adapt them.
@@ -83,8 +83,8 @@ start the note with `AI checked`, which is reserved for review verdicts.
     without it, testing that where you can. Then ask: pick the prerequisite first, pick this commit without that
     part, or wait, recording the plan in the Notes (step 0). Never drop, rewrite or stub out a part on your own to
     make the pick fit, and don't pull in extra commits without asking.
-- Check whether this repo already has its net effect. A yuzono commit that only swaps upstream's values for
-  yuzono's manga-repo ones, like `00762b714e` (Fix new index configuration for Yūzōnō), is usually covered by the
+- Check whether this repo already has its net effect. A rho commit that only swaps upstream's values for
+  rho's manga-repo ones, like `00762b714e` (Fix new index configuration for Rho), is usually covered by the
   adaptation of an earlier pick. If, after the step 3 adaptation, nothing would change, don't make an empty commit.
   Abort the pick (`git cherry-pick --abort`; once git has committed a clean pick, `git reset --hard HEAD~1`, which
   loses nothing when `git diff --quiet HEAD~1` is clean) and propose marking the row `X`, naming the commit that
@@ -161,11 +161,11 @@ CI doesn't run Spotless, and matching upstream keeps later picks applying. Chang
   - Naming: the `Tachiyomi:` label → `Aniyomi:`, and the `tachiyomi-` APK prefix → `aniyomi-`.
 - **Branding:** keiyoushi or manga-repo URLs, the store name, badge, signing key and contact → this repo's. Copy them
   from the current files; never type them from memory.
-- **DSL and versions:** the block is `yuzono { }`, `libVersion` is `"14"`/`"16"`, and KMK blocks and fields are dropped.
+- **DSL and versions:** the block is `rho { }`, `libVersion` is `"14"`/`"16"`, and KMK blocks and fields are dropped.
 - **Index schema:** keep the Aniyomi field numbers listed in AGENTS.md.
 - **CI:** mirror into `build_pull_request.yml`'s publish job any dependency or argument change made to `build_push.yml`.
-- **Publish target and branch:** `build_push.yml` publishes to `yuzono/aniyomi-repo`, and that repo's `sync.yml`
-  copies it to `yuzono/anime-repo`. The PR check in `build_pull_request.yml` reads `yuzono/anime-repo`, and this
+- **Publish target and branch:** `build_push.yml` publishes to `rho0908A/donghua-extensions`, and that repo's `sync.yml`
+  copies it to `rho0908A/donghua-extensions`. The PR check in `build_pull_request.yml` reads `rho0908A/donghua-extensions`, and this
   repo's default branch is `master`. Keep all of these when a pick changes repository targets or branch names, as
   `a31e0c9ddc` (Moving repo & rename to `main`) does.
 - **Torrent:** keep it, and carry it into any rewritten path: manifest meta-data, index `isTorrent`, and the legacy
@@ -188,9 +188,9 @@ step 1.
 ## 4. Message, log row, commit
 
 - **Subject:** qualify a trailing `(#N)` so it doesn't link to this repo's PRs.
-  - A yuzono commit whose message has a `(cherry picked from commit …)` line → `(keiyoushi/extensions-source#N)`.
-  - A yuzono commit without one may be yuzono's own PR. Compare `gh pr view N -R keiyoushi/extensions-source` with
-    `gh pr view N -R yuzono/tachiyomi-extensions` and use the repo whose PR title matches.
+  - A rho commit whose message has a `(cherry picked from commit …)` line → `(keiyoushi/extensions-source#N)`.
+  - A rho commit without one may be rho's own PR. Compare `gh pr view N -R keiyoushi/extensions-source` with
+    `gh pr view N -R rho/tachiyomi-extensions` and use the repo whose PR title matches.
   - A @secozzi commit → `(Secozzi/aniyomi-extensions#N)`.
   - No number: leave the subject unchanged.
 - **Body:** keep upstream's body and every `(cherry picked from commit …)` line. If the pick folds in a change from
@@ -258,8 +258,8 @@ Keep Gradle scoped (AGENTS.md: never run an unscoped task).
 - **`.github/scripts`:**
   - Run the scripts against copies of the live repo data, in a scratchpad venv with Python ≥ 3.12 and the protobuf
     version the workflows pin (`pip install "protobuf>=7.35.1,<8"`). The live data is `index.json`, `index.min.json`
-    and `index.pb` from `raw.githubusercontent.com/yuzono/anime-repo/repo/`, the public copy of the private
-    `yuzono/aniyomi-repo`.
+    and `index.pb` from `raw.githubusercontent.com/rho0908A/donghua-extensions/repo/`, the public copy of the private
+    `rho0908A/donghua-extensions`.
   - Compare the output with what the previous script version writes for the same input.
 
 Check step 2's Anikku contract on the result too:
@@ -316,10 +316,10 @@ Decide whether the pick can ship in the same PR as the rest of the branch (`git 
 go in a PR of its own, or has to wait until earlier commits are merged and published. Give the verdict and the reason.
 
 **Needs earlier commits published first.** This applies when the commit reads something that only a publish creates:
-the files on the `repo` branch of `yuzono/anime-repo` (`index.json`, `index.min.json`, `index.pb`, the `apk/` and
-`icon/` layout, copied there from `yuzono/aniyomi-repo` by its `sync.yml`), or anything else CI reads back from a
+the files on the `repo` branch of `rho0908A/donghua-extensions` (`index.json`, `index.min.json`, `index.pb`, the `apk/` and
+`icon/` layout, copied there from `rho0908A/donghua-extensions` by its `sync.yml`), or anything else CI reads back from a
 previous run.
-1. Fetch the live file from `raw.githubusercontent.com/yuzono/anime-repo/repo/` and check that it is already in the
+1. Fetch the live file from `raw.githubusercontent.com/rho0908A/donghua-extensions/repo/` and check that it is already in the
    format the commit expects.
 2. If only an unpublished commit (one not on `master`, or on `master` before its `build_push.yml` run finished) writes
    that format, the PR checks and the publish both fail until it is published. For example, the pick of upstream
@@ -327,10 +327,10 @@ previous run.
    repo's `fb83cf789a` (Create index file in new format) writes it, so the pick had to wait for a publish that
    included `fb83cf789a`.
 3. Name the split point, i.e. the last commit of the first PR, and how to confirm its publish ran (for example
-   `curl -fsSL https://raw.githubusercontent.com/yuzono/anime-repo/repo/index.json | head -c 20`). Suggest a branch
+   `curl -fsSL https://raw.githubusercontent.com/rho0908A/donghua-extensions/repo/index.json | head -c 20`). Suggest a branch
    for the first PR at that point, named after the current branch: `git branch <branch>-prepare <split-commit>`, as
    with `store-prepare` and `store`.
-4. Note that the later PR's "Check extension repo" job must be re-run once that publish reaches `yuzono/anime-repo`.
+4. Note that the later PR's "Check extension repo" job must be re-run once that publish reaches `rho0908A/donghua-extensions`.
 
 Prefer that ordering to compatibility code. Don't add a fallback, shim or transition path that upstream doesn't have
 just so a pick works before its prerequisite is published. Propose one only when ordering can't work, for example
@@ -357,7 +357,7 @@ the root build files: each of those PRs makes CI rebuild and republish every ext
 **Open PRs in this repo.** List the open PRs that touch the same files:
 
 ```bash
-gh pr list -R yuzono/anime-extensions --state open --limit 200 --json number,title,files \
+gh pr list -R rho0908A/donghua-extensions --state open --limit 200 --json number,title,files \
   --jq '.[] | select([.files[].path] | any(. == "<file>")) | "#\(.number) \(.title)"'
 ```
 

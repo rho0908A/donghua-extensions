@@ -4,9 +4,9 @@ plugins {
     alias(kei.plugins.extension)
 }
 
-yuzono {
+rho {
     name = "Donghua no Sekai"
-    versionCode = 5
+    versionCode = 6
     contentWarning = ContentWarning.SAFE
     libVersion = "14"
 
