@@ -195,13 +195,25 @@ abstract class AnimeXin : AnimeStream() {
             .build()
 
         private val STREAMWISH_HOSTS = setOf(
-            "streamwish.com", "streamwish.to", "niramirus.com", "medixiru.com",
-            "wishfast.top", "seekplayer.vip",
+            "streamwish.com",
+            "streamwish.to",
+            "niramirus.com",
+            "medixiru.com",
+            "wishfast.top",
+            "seekplayer.vip",
         )
 
         private val VIDHIDE_HOSTS = setOf(
-            "vidhide.com", "vidhide.pro", "vidhidepro.com", "vidhide.vip", "vidhidefast.com",
-            "filelions.online", "filelions.live", "filelions.to", "filelions.sx", "filelions.site",
+            "vidhide.com",
+            "vidhide.pro",
+            "vidhidepro.com",
+            "vidhide.vip",
+            "vidhidefast.com",
+            "filelions.online",
+            "filelions.live",
+            "filelions.to",
+            "filelions.sx",
+            "filelions.site",
         )
 
         private val DOOD_HOSTS = setOf(
