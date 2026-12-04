@@ -11,12 +11,12 @@
         "name": "AnimeXin",
         "packageName": "eu.kanade.tachiyomi.animeextension.all.animexin",
         "resources": {
-          "apkUrl": "https://cdn.jsdelivr.net/gh/rho0908A/donghua-extensions@repo/apk/aniyomi-all.animexin-v14.39.apk",
+          "apkUrl": "https://cdn.jsdelivr.net/gh/rho0908A/donghua-extensions@repo/apk/aniyomi-all.animexin-v14.40.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/rho0908A/donghua-extensions@repo/icon/eu.kanade.tachiyomi.animeextension.all.animexin.png"
         },
         "extensionLib": "14",
-        "versionCode": "39",
-        "versionName": "14.39",
+        "versionCode": "40",
+        "versionName": "14.40",
         "contentWarning": "CONTENT_WARNING_SAFE",
         "sources": [
           {
