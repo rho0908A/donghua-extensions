@@ -8,6 +8,9 @@ import aniyomi.lib.gdriveplayerextractor.GdrivePlayerExtractor
 import aniyomi.lib.megaextractor.MegaExtractor
 import aniyomi.lib.okruextractor.OkruExtractor
 import aniyomi.lib.rumbleextractor.RumbleExtractor
+import aniyomi.lib.streamwishextractor.StreamWishExtractor
+import aniyomi.lib.vidhideextractor.VidHideExtractor
+import eu.kanade.tachiyomi.animeextension.all.animexin.extractors.DTubeExtractor
 import eu.kanade.tachiyomi.animeextension.all.animexin.extractors.VidstreamingExtractor
 import eu.kanade.tachiyomi.animeextension.all.animexin.extractors.YouTubeExtractor
 import eu.kanade.tachiyomi.animesource.model.Video
@@ -51,6 +54,9 @@ abstract class AnimeXin : AnimeStream() {
     private val megaExtractor by lazy { MegaExtractor(client, headers) }
     private val okruExtractor by lazy { OkruExtractor(client) }
     private val rumbleExtractor by lazy { RumbleExtractor(client, headers) }
+    private val streamWishExtractor by lazy { StreamWishExtractor(client, headers) }
+    private val vidHideExtractor by lazy { VidHideExtractor(client, headers) }
+    private val dTubeExtractor by lazy { DTubeExtractor(client) }
     private val vidstreamingExtractor by lazy { VidstreamingExtractor(client) }
     private val youTubeExtractor by lazy { YouTubeExtractor(client) }
 
@@ -111,6 +117,15 @@ abstract class AnimeXin : AnimeStream() {
 
             host == "rumble.com" || host.endsWith(".rumble.com") ->
                 rumbleExtractor.videosFromUrl(videoUrl, prefix)
+
+            host == "d.tube" || host.endsWith(".d.tube") ->
+                dTubeExtractor.videosFromUrl(videoUrl, prefix)
+
+            STREAMWISH_HOSTS.containsHost(host) ->
+                streamWishExtractor.videosFromUrl(videoUrl, prefix)
+
+            VIDHIDE_HOSTS.containsHost(host) ->
+                vidHideExtractor.videosFromUrl(videoUrl) { "$prefix$it" }
 
             host in DOOD_HOSTS -> doodExtractor.videosFromUrl(videoUrl, name)
 
@@ -179,6 +194,16 @@ abstract class AnimeXin : AnimeStream() {
             .set("Referer", "https://www.mediafire.com/")
             .build()
 
+        private val STREAMWISH_HOSTS = setOf(
+            "streamwish.com", "streamwish.to", "niramirus.com", "medixiru.com",
+            "wishfast.top", "seekplayer.vip",
+        )
+
+        private val VIDHIDE_HOSTS = setOf(
+            "vidhide.com", "vidhide.pro", "vidhidepro.com", "vidhide.vip", "vidhidefast.com",
+            "filelions.online", "filelions.live", "filelions.to", "filelions.sx", "filelions.site",
+        )
+
         private val DOOD_HOSTS = setOf(
             "dood.to", "dood.so", "dood.ws", "dood.wf", "dood.re", "dood.la", "dood.li",
             "dood.pm", "dood.cx", "dood.sh", "dood.yt", "dood.one", "doodstream.com",
@@ -187,3 +212,5 @@ abstract class AnimeXin : AnimeStream() {
         )
     }
 }
+
+private fun Set<String>.containsHost(host: String) = any { host == it || host.endsWith(".$it") }
