@@ -6,7 +6,7 @@ plugins {
 
 rho {
     name = "AnimeXin"
-    versionCode = 26
+    versionCode = 27
     contentWarning = ContentWarning.SAFE
     libVersion = "14"
     theme = "animestream"
@@ -23,4 +23,6 @@ dependencies {
     implementation(project(":lib:okruextractor"))
     implementation(project(":lib:gdriveplayerextractor"))
     implementation(project(":lib:doodextractor"))
+    implementation(project(":lib:megaextractor"))
+    implementation(project(":lib:rumbleextractor"))
 }

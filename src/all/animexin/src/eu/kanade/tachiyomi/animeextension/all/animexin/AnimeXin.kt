@@ -5,7 +5,9 @@ import androidx.preference.PreferenceScreen
 import aniyomi.lib.dailymotionextractor.DailymotionExtractor
 import aniyomi.lib.doodextractor.DoodExtractor
 import aniyomi.lib.gdriveplayerextractor.GdrivePlayerExtractor
+import aniyomi.lib.megaextractor.MegaExtractor
 import aniyomi.lib.okruextractor.OkruExtractor
+import aniyomi.lib.rumbleextractor.RumbleExtractor
 import eu.kanade.tachiyomi.animeextension.all.animexin.extractors.VidstreamingExtractor
 import eu.kanade.tachiyomi.animeextension.all.animexin.extractors.YouTubeExtractor
 import eu.kanade.tachiyomi.animesource.model.Video
@@ -13,6 +15,7 @@ import eu.kanade.tachiyomi.multisrc.animestream.AnimeStream
 import keiyoushi.annotation.Source
 import keiyoushi.utils.addListPreference
 import keiyoushi.utils.delegate
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.jsoup.nodes.Document
 
 @Source
@@ -40,34 +43,51 @@ abstract class AnimeXin : AnimeStream() {
     private val dailymotionExtractor by lazy { DailymotionExtractor(client, headers) }
     private val doodExtractor by lazy { DoodExtractor(client) }
     private val gdrivePlayerExtractor by lazy { GdrivePlayerExtractor(client) }
+    private val megaExtractor by lazy { MegaExtractor(client, headers) }
     private val okruExtractor by lazy { OkruExtractor(client) }
+    private val rumbleExtractor by lazy { RumbleExtractor(client, headers) }
     private val vidstreamingExtractor by lazy { VidstreamingExtractor(client) }
     private val youTubeExtractor by lazy { YouTubeExtractor(client) }
 
     override suspend fun getVideoList(url: String, name: String): List<Video> {
         val prefix = "$name - "
+        val videoUrl = if (url.startsWith("//")) "https:$url" else url
+        val host = videoUrl.toHttpUrlOrNull()?.host.orEmpty().removePrefix("www.")
+
         return when {
-            url.contains("ok.ru") -> okruExtractor.videosFromUrl(url, prefix)
+            host == "ok.ru" || host.endsWith(".ok.ru") ->
+                okruExtractor.videosFromUrl(videoUrl, prefix)
 
-            url.contains("dailymotion") -> dailymotionExtractor.videosFromUrl(url, prefix)
+            host.endsWith("dailymotion.com") ->
+                dailymotionExtractor.videosFromUrl(videoUrl, prefix)
 
-            url.contains("https://dood") -> doodExtractor.videosFromUrl(url, name)
+            host == "mega.nz" || host == "mega.co.nz" ->
+                megaExtractor.videosFromUrl(videoUrl, prefix)
 
-            url.contains("gdriveplayer") -> {
+            host == "rumble.com" || host.endsWith(".rumble.com") ->
+                rumbleExtractor.videosFromUrl(videoUrl, prefix)
+
+            host in DOOD_HOSTS -> doodExtractor.videosFromUrl(videoUrl, name)
+
+            videoUrl.contains("gdriveplayer") -> {
                 val gdriveHeaders = headersBuilder()
                     .add("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8")
-                    .add("Referer", "$baseUrl/")
                     .build()
-                gdrivePlayerExtractor.videosFromUrl(url, name, gdriveHeaders)
+                gdrivePlayerExtractor.videosFromUrl(videoUrl, name, gdriveHeaders)
             }
 
-            url.contains("youtube.com") -> youTubeExtractor.videosFromUrl(url, prefix)
+            host == "youtube.com" || host.endsWith(".youtube.com") || host == "youtu.be" ->
+                youTubeExtractor.videosFromUrl(videoUrl, prefix)
 
-            url.contains("vidstreaming") -> vidstreamingExtractor.videosFromUrl(url, prefix)
+            videoUrl.contains("vidstreaming") || videoUrl.contains("gogostream") ->
+                vidstreamingExtractor.videosFromUrl(videoUrl, prefix)
 
             else -> emptyList()
         }
     }
+
+    override fun headersBuilder() = super.headersBuilder()
+        .set("Referer", "$baseUrl/")
 
     // ============================== Settings ==============================
     override fun setupPreferenceScreen(screen: PreferenceScreen) {
@@ -105,6 +125,13 @@ abstract class AnimeXin : AnimeStream() {
         private val PREF_LANG_VALUES = listOf(
             "All Sub", "Arabic", "English", "German", "Indonesia", "Italian",
             "Polish", "Portuguese", "Spanish", "Thai", "Turkish",
+        )
+
+        private val DOOD_HOSTS = setOf(
+            "dood.to", "dood.so", "dood.ws", "dood.wf", "dood.re", "dood.la", "dood.li",
+            "dood.pm", "dood.cx", "dood.sh", "dood.yt", "dood.one", "doodstream.com",
+            "doodstream.co", "d000d.com", "doods.pro", "ds2play.com", "ds2video.com",
+            "playmogo.com", "playmogo.xyz",
         )
     }
 }
