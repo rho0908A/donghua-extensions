@@ -173,7 +173,7 @@ abstract class AnimeXin : AnimeStream() {
         )
 
         private const val DOWNLOAD_BLOCK_SELECTOR = "div.mctnx div.soraddlx"
-        private const val DOWNLOAD_LINK_SELECTOR = "div.soraurlx a[href*=mediafire.com/file/]"
+        private const val DOWNLOAD_LINK_SELECTOR = "div.soraurlx a[href*='mediafire.com/file/']"
 
         private val mediaFireHeaders = okhttp3.Headers.Builder()
             .set("Referer", "https://www.mediafire.com/")
