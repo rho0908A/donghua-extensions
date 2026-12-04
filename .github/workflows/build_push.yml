@@ -253,6 +253,10 @@ jobs:
       - name: Deploy repo
         # apk/ is gitignored in this repo's tree, and the published APKs live there: a plain
         # add-and-commit step silently leaves them out, so the index points at missing files.
+        # The message goes through the environment: interpolated into the shell it broke on
+        # any commit subject or body containing a quote, and the stray words became pathspecs.
+        env:
+          COMMIT_MESSAGE: ${{ needs.prepare.outputs.latestCommitMessage }}
         run: |
           echo "APKs to publish: $(find ~/apk-artifacts -name '*.apk' | wc -l)"
           cd repo
@@ -264,5 +268,5 @@ jobs:
             echo "Nothing new to publish"
             exit 0
           fi
-          git commit -m "${{ needs.prepare.outputs.latestCommitMessage }}"
+          git commit -F - <<< "$COMMIT_MESSAGE"
           git push
