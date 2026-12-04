@@ -1,9 +1,132 @@
 {
   "name": "Rho",
   "badgeLabel": "Rho",
-  "signingKey": "cbec121aa82ebb02aaa73806992e0368a97d47b5451ed6524816d03084c45905",
+  "signingKey": "67c5ec5532ab9c4fc7a0e3d7cd16530fc2539a9a388d00fa9c1b6c4bcc88f9d0",
   "contact": {
     "website": "https://github.com/rho0908A/donghua-extensions"
   },
-  "extensionList": {}
+  "extensionList": {
+    "extensions": [
+      {
+        "name": "AnimeXin",
+        "packageName": "eu.kanade.tachiyomi.animeextension.all.animexin",
+        "resources": {
+          "apkUrl": "https://cdn.jsdelivr.net/gh/rho0908A/donghua-extensions@repo/apk/aniyomi-all.animexin-v14.34.apk",
+          "iconUrl": "https://cdn.jsdelivr.net/gh/rho0908A/donghua-extensions@repo/icon/eu.kanade.tachiyomi.animeextension.all.animexin.png"
+        },
+        "extensionLib": "14",
+        "versionCode": "34",
+        "versionName": "14.34",
+        "contentWarning": "CONTENT_WARNING_SAFE",
+        "sources": [
+          {
+            "id": "4620219025406449669",
+            "name": "AnimeXin",
+            "language": "all",
+            "homeUrl": "https://animexin.dev"
+          }
+        ]
+      },
+      {
+        "name": "ChineseAnime",
+        "packageName": "eu.kanade.tachiyomi.animeextension.all.chineseanime",
+        "resources": {
+          "apkUrl": "https://cdn.jsdelivr.net/gh/rho0908A/donghua-extensions@repo/apk/aniyomi-all.chineseanime-v14.38.apk",
+          "iconUrl": "https://cdn.jsdelivr.net/gh/rho0908A/donghua-extensions@repo/icon/eu.kanade.tachiyomi.animeextension.all.chineseanime.png"
+        },
+        "extensionLib": "14",
+        "versionCode": "38",
+        "versionName": "14.38",
+        "contentWarning": "CONTENT_WARNING_SAFE",
+        "sources": [
+          {
+            "id": "8639880285552928628",
+            "name": "ChineseAnime",
+            "language": "all",
+            "homeUrl": "https://www.chineseanime.in"
+          }
+        ]
+      },
+      {
+        "name": "AnimeKhor",
+        "packageName": "eu.kanade.tachiyomi.animeextension.en.animekhor",
+        "resources": {
+          "apkUrl": "https://cdn.jsdelivr.net/gh/rho0908A/donghua-extensions@repo/apk/aniyomi-en.animekhor-v14.32.apk",
+          "iconUrl": "https://cdn.jsdelivr.net/gh/rho0908A/donghua-extensions@repo/icon/eu.kanade.tachiyomi.animeextension.en.animekhor.png"
+        },
+        "extensionLib": "14",
+        "versionCode": "32",
+        "versionName": "14.32",
+        "contentWarning": "CONTENT_WARNING_SAFE",
+        "sources": [
+          {
+            "id": "2156984402743841841",
+            "name": "AnimeKhor",
+            "language": "en",
+            "homeUrl": "https://animekhor.org"
+          }
+        ]
+      },
+      {
+        "name": "DonghuaStream",
+        "packageName": "eu.kanade.tachiyomi.animeextension.en.donghuastream",
+        "resources": {
+          "apkUrl": "https://cdn.jsdelivr.net/gh/rho0908A/donghua-extensions@repo/apk/aniyomi-en.donghuastream-v14.34.apk",
+          "iconUrl": "https://cdn.jsdelivr.net/gh/rho0908A/donghua-extensions@repo/icon/eu.kanade.tachiyomi.animeextension.en.donghuastream.png"
+        },
+        "extensionLib": "14",
+        "versionCode": "34",
+        "versionName": "14.34",
+        "contentWarning": "CONTENT_WARNING_SAFE",
+        "sources": [
+          {
+            "id": "5750955808412743706",
+            "name": "DonghuaStream",
+            "language": "en",
+            "homeUrl": "https://donghuastream.org"
+          }
+        ]
+      },
+      {
+        "name": "LuciferDonghua",
+        "packageName": "eu.kanade.tachiyomi.animeextension.en.luciferdonghua",
+        "resources": {
+          "apkUrl": "https://cdn.jsdelivr.net/gh/rho0908A/donghua-extensions@repo/apk/aniyomi-en.luciferdonghua-v14.30.apk",
+          "iconUrl": "https://cdn.jsdelivr.net/gh/rho0908A/donghua-extensions@repo/icon/eu.kanade.tachiyomi.animeextension.en.luciferdonghua.png"
+        },
+        "extensionLib": "14",
+        "versionCode": "30",
+        "versionName": "14.30",
+        "contentWarning": "CONTENT_WARNING_SAFE",
+        "sources": [
+          {
+            "id": "1480485712825107891",
+            "name": "LuciferDonghua",
+            "language": "en",
+            "homeUrl": "https://luciferdonghua.in"
+          }
+        ]
+      },
+      {
+        "name": "Donghua no Sekai",
+        "packageName": "eu.kanade.tachiyomi.animeextension.pt.donghuanosekai",
+        "resources": {
+          "apkUrl": "https://cdn.jsdelivr.net/gh/rho0908A/donghua-extensions@repo/apk/aniyomi-pt.donghuanosekai-v14.6.apk",
+          "iconUrl": "https://cdn.jsdelivr.net/gh/rho0908A/donghua-extensions@repo/icon/eu.kanade.tachiyomi.animeextension.pt.donghuanosekai.png"
+        },
+        "extensionLib": "14",
+        "versionCode": "6",
+        "versionName": "14.6",
+        "contentWarning": "CONTENT_WARNING_SAFE",
+        "sources": [
+          {
+            "id": "1190488322033769414",
+            "name": "Donghua no Sekai",
+            "language": "pt-BR",
+            "homeUrl": "https://donghuanosekai.com"
+          }
+        ]
+      }
+    ]
+  }
 }
