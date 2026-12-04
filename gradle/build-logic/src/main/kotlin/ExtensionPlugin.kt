@@ -135,11 +135,13 @@ class ExtensionPlugin : Plugin<Project> {
             themeKeiyoushi.baseVersionCode.zip(keiyoushi.versionCode) { base, ext -> base + ext }
         }.orElse(keiyoushi.versionCode)
 
+        // Every extension is published as 1.0.0. The version code stays monotonic, and Aniyomi
+        // compares that (and the lib version) when looking for updates, not this name.
         val versionNameProvider = keiyoushi.libVersion.flatMap { libVersion ->
             check(libVersion in VALID_LIB_VERSIONS) {
                 "libVersion $libVersion is not supported. Supported versions: $VALID_LIB_VERSIONS"
             }
-            versionCodeProvider.map { "$libVersion.$it" }
+            versionCodeProvider.map { "1.0.0" }
         }
 
         // A legacy className loads a hand-written class, such as a factory; its source { } blocks are then metadata only
