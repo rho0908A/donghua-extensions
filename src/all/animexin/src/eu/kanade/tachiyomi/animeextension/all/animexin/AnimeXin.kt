@@ -12,10 +12,15 @@ import eu.kanade.tachiyomi.animeextension.all.animexin.extractors.VidstreamingEx
 import eu.kanade.tachiyomi.animeextension.all.animexin.extractors.YouTubeExtractor
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.multisrc.animestream.AnimeStream
+import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.awaitSuccess
 import keiyoushi.annotation.Source
 import keiyoushi.utils.addListPreference
 import keiyoushi.utils.delegate
+import keiyoushi.utils.parallelCatchingFlatMapBlocking
+import keiyoushi.utils.useAsJsoup
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.Response
 import org.jsoup.nodes.Document
 
 @Source
@@ -48,6 +53,46 @@ abstract class AnimeXin : AnimeStream() {
     private val rumbleExtractor by lazy { RumbleExtractor(client, headers) }
     private val vidstreamingExtractor by lazy { VidstreamingExtractor(client) }
     private val youTubeExtractor by lazy { YouTubeExtractor(client) }
+
+    // Episodes whose streaming mirrors have been taken down still ship direct downloads
+    // (one MediaFire file per subtitle language), so serve those as playable videos too.
+    override fun videoListParse(response: Response): List<Video> {
+        val document = response.useAsJsoup()
+
+        val mirrors = document.select(videoListSelector())
+            .parallelCatchingFlatMapBlocking { element ->
+                getVideoList(getHosterUrl(element), element.text())
+            }
+
+        val downloads = document.select(DOWNLOAD_BLOCK_SELECTOR)
+            .flatMap { block ->
+                val language = block.selectFirst("h3")?.text()?.removePrefix("Subtitle ")?.trim().orEmpty()
+                val quality = block.selectFirst("strong")?.text()?.trim().orEmpty()
+                block.select(DOWNLOAD_LINK_SELECTOR).map { link ->
+                    link.attr("href") to "$language $quality".trim()
+                }
+            }
+            .parallelCatchingFlatMapBlocking { (pageUrl, label) -> mediaFireVideos(pageUrl, label) }
+
+        return downloads + mirrors
+    }
+
+    private suspend fun mediaFireVideos(pageUrl: String, label: String): List<Video> {
+        val directUrl = runCatching {
+            client.newCall(GET(pageUrl)).awaitSuccess().useAsJsoup()
+                .selectFirst("a#downloadButton")?.attr("href")
+        }.getOrNull()
+
+        if (directUrl.isNullOrBlank() || !directUrl.startsWith("http")) return emptyList()
+
+        return listOf(
+            Video(
+                videoUrl = directUrl,
+                videoTitle = "Download $label",
+                headers = mediaFireHeaders,
+            ),
+        )
+    }
 
     override suspend fun getVideoList(url: String, name: String): List<Video> {
         val prefix = "$name - "
@@ -126,6 +171,13 @@ abstract class AnimeXin : AnimeStream() {
             "All Sub", "Arabic", "English", "German", "Indonesia", "Italian",
             "Polish", "Portuguese", "Spanish", "Thai", "Turkish",
         )
+
+        private const val DOWNLOAD_BLOCK_SELECTOR = "div.mctnx div.soraddlx"
+        private const val DOWNLOAD_LINK_SELECTOR = "div.soraurlx a[href*=mediafire.com/file/]"
+
+        private val mediaFireHeaders = okhttp3.Headers.Builder()
+            .set("Referer", "https://www.mediafire.com/")
+            .build()
 
         private val DOOD_HOSTS = setOf(
             "dood.to", "dood.so", "dood.ws", "dood.wf", "dood.re", "dood.la", "dood.li",
