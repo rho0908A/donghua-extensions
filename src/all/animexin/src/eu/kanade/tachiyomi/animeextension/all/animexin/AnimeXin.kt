@@ -60,6 +60,14 @@ abstract class AnimeXin : AnimeStream() {
     private val vidstreamingExtractor by lazy { VidstreamingExtractor(client) }
     private val youTubeExtractor by lazy { YouTubeExtractor(client) }
 
+    // The site ships its server list as `<select class="mirror">` options whose `value` is the
+    // base64-encoded iframe, with no `data-index` attribute, so the theme's selector finds none.
+    override fun videoListSelector() = buildList {
+        add("select.mirror > option[data-index]")
+        add("select.mirror > option[value]:not([value=''])")
+        add("ul.mirror a[data-em]")
+    }.joinToString(", ")
+
     // Episodes whose streaming mirrors have been taken down still ship direct downloads
     // (one MediaFire file per subtitle language), so serve those as playable videos too.
     override fun videoListParse(response: Response): List<Video> {
@@ -75,12 +83,25 @@ abstract class AnimeXin : AnimeStream() {
                 val language = block.selectFirst("h3")?.text()?.removePrefix("Subtitle ")?.trim().orEmpty()
                 val quality = block.selectFirst("strong")?.text()?.trim().orEmpty()
                 block.select(DOWNLOAD_LINK_SELECTOR).map { link ->
-                    link.attr("href") to "$language $quality".trim()
+                    val href = link.attr("href")
+                    // A block holds every language's uploads ("Subtitle Indonesia" for both the
+                    // `_indo` and `_eng` files), so the file name is what tells them apart.
+                    val fileLanguage = languageFromFileName(href) ?: language
+                    href to "$fileLanguage $quality".trim()
                 }
             }
             .parallelCatchingFlatMapBlocking { (pageUrl, label) -> mediaFireVideos(pageUrl, label) }
 
         return downloads + mirrors
+    }
+
+    private fun languageFromFileName(url: String): String? {
+        val fileName = url.substringAfterLast('/').substringBefore('?').lowercase()
+        return when {
+            LANGUAGE_REGEXES[0].containsMatchIn(fileName) -> "English"
+            LANGUAGE_REGEXES[1].containsMatchIn(fileName) -> "Indonesia"
+            else -> null
+        }
     }
 
     private suspend fun mediaFireVideos(pageUrl: String, label: String): List<Video> {
@@ -188,6 +209,11 @@ abstract class AnimeXin : AnimeStream() {
         )
 
         private const val DOWNLOAD_BLOCK_SELECTOR = "div.mctnx div.soraddlx"
+
+        private val LANGUAGE_REGEXES = listOf(
+            Regex("""(?:^|[_.\-])(?:eng|english)(?:[_.\-]|$)"""),
+            Regex("""(?:^|[_.\-])(?:indo|indonesia)(?:[_.\-]|$)"""),
+        )
         private const val DOWNLOAD_LINK_SELECTOR = "div.soraurlx a[href*='mediafire.com/file/']"
 
         private val mediaFireHeaders = okhttp3.Headers.Builder()
