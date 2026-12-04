@@ -1,0 +1,9 @@
+{
+  "index_v2": "https://raw.githubusercontent.com/rho0908A/donghua-extensions/repo/index.pb",
+  "meta": {
+    "name": "Rho Donghua",
+    "shortName": "rho",
+    "website": "https://github.com/rho0908A/donghua-extensions",
+    "signingKeyFingerprint": "67c5ec5532ab9c4fc7a0e3d7cd16530fc2539a9a388d00fa9c1b6c4bcc88f9d0"
+  }
+}
