@@ -102,6 +102,10 @@ class PlaylistUtils(
         val masterPlaylist = client.newCall(GET(playlistUrl, masterHeaders))
             .execute().bodyString()
 
+        // A playlist that is gone answers with an error page or text instead of HLS. Returning
+        // its URL anyway would list a video that cannot play, which the player then fails on.
+        if (!masterPlaylist.contains("#EXTM3U")) return emptyList()
+
         val variants = parseHlsMasterPlaylist(playlistUrl, masterPlaylist)
             ?: return listOf(
                 Video(
