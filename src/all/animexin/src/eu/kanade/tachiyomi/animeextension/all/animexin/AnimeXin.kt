@@ -10,6 +10,7 @@ import aniyomi.lib.okruextractor.OkruExtractor
 import aniyomi.lib.omniembedextractor.OmniEmbedExtractor
 import aniyomi.lib.rumbleextractor.RumbleExtractor
 import aniyomi.lib.streamwishextractor.StreamWishExtractor
+import aniyomi.lib.universalextractor.UniversalExtractor
 import aniyomi.lib.vidhideextractor.VidHideExtractor
 import eu.kanade.tachiyomi.animeextension.all.animexin.extractors.DTubeExtractor
 import eu.kanade.tachiyomi.animeextension.all.animexin.extractors.JWPlayerExtractor
@@ -27,6 +28,7 @@ import keiyoushi.utils.useAsJsoup
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Response
 import org.jsoup.nodes.Document
+import java.util.concurrent.Semaphore
 
 @Source
 abstract class AnimeXin : AnimeStream() {
@@ -61,6 +63,11 @@ abstract class AnimeXin : AnimeStream() {
     private val dTubeExtractor by lazy { DTubeExtractor(client) }
     private val jwPlayerExtractor by lazy { JWPlayerExtractor(client) }
     private val omniEmbedExtractor by lazy { OmniEmbedExtractor(client, headers) }
+    private val universalExtractor by lazy { UniversalExtractor(client) }
+
+    // The WebView behind [UniversalExtractor] cannot run several extractions at once, and the
+    // mirror list is resolved in parallel, so only one mirror at a time may use it.
+    private val universalLock = Semaphore(1)
     private val vidstreamingExtractor by lazy { VidstreamingExtractor(client) }
     private val youTubeExtractor by lazy { YouTubeExtractor(client) }
 
@@ -184,7 +191,8 @@ abstract class AnimeXin : AnimeStream() {
                 youTubeExtractor.videosFromUrl(videoUrl, prefix)
 
             videoUrl.contains("vidstreaming") || videoUrl.contains("gogostream") ||
-                videoUrl.contains("gogo-play") || videoUrl.contains("streamani") ->
+                videoUrl.contains("gogo-play") || videoUrl.contains("gogo-stream") ||
+                videoUrl.contains("streamani") ->
                 vidstreamingExtractor.videosFromUrl(videoUrl, prefix)
 
             host == "cdn.jwplayer.com" || videoUrl.contains("cdn.jwplayer.com") ->
@@ -210,7 +218,17 @@ abstract class AnimeXin : AnimeStream() {
         val vidHide = runCatching { vidHideExtractor.videosFromUrl(url) { "$prefix$it" } }.getOrDefault(emptyList())
         if (vidHide.isNotEmpty()) return vidHide
 
-        return runCatching { omniEmbedExtractor.extractVideos(url, prefix, emptyList()) }.getOrDefault(emptyList())
+        val omni = runCatching { omniEmbedExtractor.extractVideos(url, prefix, emptyList()) }.getOrDefault(emptyList())
+        if (omni.isNotEmpty()) return omni
+
+        // Last resort for the hosts that only build their player with JavaScript on the page:
+        // Odysee, Terabox, Fembed, StreamSB, gdplayer and the rest of the rotating players.
+        universalLock.acquire()
+        return try {
+            runCatching { universalExtractor.videosFromUrl(url, headers, prefix = prefix) }.getOrDefault(emptyList())
+        } finally {
+            universalLock.release()
+        }
     }
 
     override fun headersBuilder() = super.headersBuilder()
