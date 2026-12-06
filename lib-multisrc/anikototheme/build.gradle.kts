@@ -7,6 +7,6 @@ dependencies {
 }
 
 rho {
-    baseVersionCode = 11
+    baseVersionCode = 12
     libVersion = "16"
 }
