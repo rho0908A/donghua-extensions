@@ -14,6 +14,7 @@ import aniyomi.lib.universalextractor.UniversalExtractor
 import aniyomi.lib.vidhideextractor.VidHideExtractor
 import eu.kanade.tachiyomi.animeextension.all.animexin.extractors.DTubeExtractor
 import eu.kanade.tachiyomi.animeextension.all.animexin.extractors.JWPlayerExtractor
+import eu.kanade.tachiyomi.animeextension.all.animexin.extractors.OdyseeExtractor
 import eu.kanade.tachiyomi.animeextension.all.animexin.extractors.VidstreamingExtractor
 import eu.kanade.tachiyomi.animeextension.all.animexin.extractors.YouTubeExtractor
 import eu.kanade.tachiyomi.animesource.model.Video
@@ -62,6 +63,7 @@ abstract class AnimeXin : AnimeStream() {
     private val vidHideExtractor by lazy { VidHideExtractor(client, headers) }
     private val dTubeExtractor by lazy { DTubeExtractor(client) }
     private val jwPlayerExtractor by lazy { JWPlayerExtractor(client) }
+    private val odyseeExtractor by lazy { OdyseeExtractor(client) }
     private val omniEmbedExtractor by lazy { OmniEmbedExtractor(client, headers) }
     private val universalExtractor by lazy { UniversalExtractor(client) }
 
@@ -197,6 +199,13 @@ abstract class AnimeXin : AnimeStream() {
 
             host == "cdn.jwplayer.com" || videoUrl.contains("cdn.jwplayer.com") ->
                 jwPlayerExtractor.videosFromUrl(videoUrl, prefix)
+
+            host == "odysee.com" || host.endsWith(".odysee.com") ->
+                odyseeExtractor.videosFromUrl(videoUrl, prefix)
+
+            // fembed's domain is parked and serves an unrelated news page, so every mirror on it
+            // is gone; answering straight away keeps the source list from waiting on a WebView.
+            host == "fembed.com" || host.endsWith(".fembed.com") -> emptyList()
 
             else -> fallbackVideos(videoUrl, name, prefix)
         }
