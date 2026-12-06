@@ -7,10 +7,12 @@ import aniyomi.lib.doodextractor.DoodExtractor
 import aniyomi.lib.gdriveplayerextractor.GdrivePlayerExtractor
 import aniyomi.lib.megaextractor.MegaExtractor
 import aniyomi.lib.okruextractor.OkruExtractor
+import aniyomi.lib.omniembedextractor.OmniEmbedExtractor
 import aniyomi.lib.rumbleextractor.RumbleExtractor
 import aniyomi.lib.streamwishextractor.StreamWishExtractor
 import aniyomi.lib.vidhideextractor.VidHideExtractor
 import eu.kanade.tachiyomi.animeextension.all.animexin.extractors.DTubeExtractor
+import eu.kanade.tachiyomi.animeextension.all.animexin.extractors.JWPlayerExtractor
 import eu.kanade.tachiyomi.animeextension.all.animexin.extractors.VidstreamingExtractor
 import eu.kanade.tachiyomi.animeextension.all.animexin.extractors.YouTubeExtractor
 import eu.kanade.tachiyomi.animesource.model.Video
@@ -57,6 +59,8 @@ abstract class AnimeXin : AnimeStream() {
     private val streamWishExtractor by lazy { StreamWishExtractor(client, headers) }
     private val vidHideExtractor by lazy { VidHideExtractor(client, headers) }
     private val dTubeExtractor by lazy { DTubeExtractor(client) }
+    private val jwPlayerExtractor by lazy { JWPlayerExtractor(client) }
+    private val omniEmbedExtractor by lazy { OmniEmbedExtractor(client, headers) }
     private val vidstreamingExtractor by lazy { VidstreamingExtractor(client) }
     private val youTubeExtractor by lazy { YouTubeExtractor(client) }
 
@@ -179,11 +183,34 @@ abstract class AnimeXin : AnimeStream() {
             host == "youtube.com" || host.endsWith(".youtube.com") || host == "youtu.be" ->
                 youTubeExtractor.videosFromUrl(videoUrl, prefix)
 
-            videoUrl.contains("vidstreaming") || videoUrl.contains("gogostream") ->
+            videoUrl.contains("vidstreaming") || videoUrl.contains("gogostream") ||
+                videoUrl.contains("gogo-play") || videoUrl.contains("streamani") ->
                 vidstreamingExtractor.videosFromUrl(videoUrl, prefix)
 
-            else -> emptyList()
+            host == "cdn.jwplayer.com" || videoUrl.contains("cdn.jwplayer.com") ->
+                jwPlayerExtractor.videosFromUrl(videoUrl, prefix)
+
+            else -> fallbackVideos(videoUrl, name, prefix)
         }
+    }
+
+    /**
+     * The site rotates mirror domains and most of them are the same few engines, so an unknown
+     * host is tried against each engine by what its page serves rather than by hostname: the
+     * Dood clones (`myvidplay`, `vide0`, `do7go`, `vidply`, `d0000d`, …) even redirect to a
+     * playmogo host, which [DoodExtractor] follows itself.
+     */
+    private suspend fun fallbackVideos(url: String, name: String, prefix: String): List<Video> {
+        val dood = runCatching { doodExtractor.videosFromUrl(url, name) }.getOrDefault(emptyList())
+        if (dood.isNotEmpty()) return dood
+
+        val streamWish = runCatching { streamWishExtractor.videosFromUrl(url, prefix) }.getOrDefault(emptyList())
+        if (streamWish.isNotEmpty()) return streamWish
+
+        val vidHide = runCatching { vidHideExtractor.videosFromUrl(url) { "$prefix$it" } }.getOrDefault(emptyList())
+        if (vidHide.isNotEmpty()) return vidHide
+
+        return runCatching { omniEmbedExtractor.extractVideos(url, prefix, emptyList()) }.getOrDefault(emptyList())
     }
 
     override fun headersBuilder() = super.headersBuilder()
