@@ -6,7 +6,7 @@ plugins {
 
 rho {
     name = "DonghuaStream"
-    versionCode = 26
+    versionCode = 27
     contentWarning = ContentWarning.SAFE
     libVersion = "14"
     theme = "animestream"
