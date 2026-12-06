@@ -18,6 +18,11 @@ class DailymotionExtractor(private val client: OkHttpClient, private val headers
     companion object {
         private const val DAILYMOTION_URL = "https://www.dailymotion.com"
         private const val GRAPHQL_URL = "https://graphql.api.dailymotion.com"
+
+        // The embed page nests `dmInternalData` as JSON, so the values end at a quote and not at
+        // a delimiter: on the `geo.dailymotion.com` player pages `v1st` is followed by `"}`.
+        private val TS_REGEX = Regex("\"ts\":(\\d+)")
+        private val V1ST_REGEX = Regex("\"v1st\":\"([^\"]+)\"")
     }
 
     private fun headersBuilder(block: Headers.Builder.() -> Unit = {}) = headers.newBuilder()
@@ -32,15 +37,11 @@ class DailymotionExtractor(private val client: OkHttpClient, private val headers
     fun videosFromUrl(url: String, prefix: String = "Dailymotion - ", baseUrl: String = "", password: String? = null): List<Video> {
         val htmlString = client.newCall(GET(url)).execute().body.string()
 
-        val internalData = htmlString.substringAfter("\"dmInternalData\":").substringBefore("</script>")
-        val ts = internalData.substringAfter("\"ts\":").substringBefore(",")
-        val v1st = internalData.substringAfter("\"v1st\":\"").substringBefore("\",")
+        val internalData = htmlString.substringAfter("\"dmInternalData\":", "").substringBefore("</script>")
+        val ts = TS_REGEX.find(internalData)?.groupValues?.get(1).orEmpty()
+        val v1st = V1ST_REGEX.find(internalData)?.groupValues?.get(1).orEmpty()
 
-        val videoQuery = url.toHttpUrl().run {
-            queryParameter("video") ?: pathSegments.last()
-        }
-
-        val jsonUrl = "$DAILYMOTION_URL/player/metadata/video/$videoQuery?locale=en-US&dmV1st=$v1st&dmTs=$ts&is_native_app=0"
+        val jsonUrl = metadataUrl(url, ts, v1st)
         val parsed = client.newCall(GET(jsonUrl)).execute().parseAs<DailyQuality>()
 
         return when {
@@ -49,6 +50,38 @@ class DailymotionExtractor(private val client: OkHttpClient, private val headers
                 videosFromProtectedUrl(url, prefix, parsed.id, htmlString, ts, v1st, baseUrl, password)
             }
             else -> emptyList()
+        }
+    }
+
+    /**
+     * Returns the soft subtitle tracks of a Dailymotion video without resolving its streams.
+     *
+     * A site can carry one "all subs" upload whose subtitles are only exposed by Dailymotion
+     * while its other mirrors serve the same episode without any, so they can be attached to those.
+     */
+    fun subtitleTracksFromUrl(url: String): List<Track> = runCatching {
+        val htmlString = client.newCall(GET(url)).execute().body.string()
+
+        val internalData = htmlString.substringAfter("\"dmInternalData\":", "").substringBefore("</script>")
+        val ts = TS_REGEX.find(internalData)?.groupValues?.get(1).orEmpty()
+        val v1st = V1ST_REGEX.find(internalData)?.groupValues?.get(1).orEmpty()
+
+        client.newCall(GET(metadataUrl(url, ts, v1st))).execute()
+            .parseAs<DailyQuality>()
+            .subtitles?.data?.map { Track(it.urls.first(), it.label) }
+            .orEmpty()
+    }.getOrDefault(emptyList())
+
+    private fun metadataUrl(url: String, ts: String, v1st: String): String {
+        val videoQuery = url.toHttpUrl().run {
+            queryParameter("video") ?: pathSegments.last()
+        }
+
+        return buildString {
+            append("$DAILYMOTION_URL/player/metadata/video/$videoQuery?locale=en-US")
+            if (v1st.isNotEmpty()) append("&dmV1st=$v1st")
+            if (ts.isNotEmpty()) append("&dmTs=$ts")
+            append("&is_native_app=0")
         }
     }
 

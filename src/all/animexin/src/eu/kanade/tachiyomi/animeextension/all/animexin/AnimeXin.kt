@@ -73,10 +73,29 @@ abstract class AnimeXin : AnimeStream() {
     override fun videoListParse(response: Response): List<Video> {
         val document = response.useAsJsoup()
 
-        val mirrors = document.select(videoListSelector())
+        val sources = document.select(videoListSelector())
             .parallelCatchingFlatMapBlocking { element ->
-                getVideoList(getHosterUrl(element), element.text())
+                listOf(element.text() to getHosterUrl(element))
             }
+
+        // Every episode ships one clean "All Sub" upload on several hosts, and only Dailymotion
+        // carries its subtitle tracks. Its player is geo-blocked in some countries, so the tracks
+        // are handed to the episode's other "All Sub" mirrors, which play without them otherwise.
+        val softSubtitles = sources
+            .firstOrNull { (name, url) -> name.contains("All Sub", true) && url.contains("dailymotion") }
+            ?.second
+            ?.let { dailymotionExtractor.subtitleTracksFromUrl(it) }
+            .orEmpty()
+
+        val mirrors = sources.parallelCatchingFlatMapBlocking { (name, url) ->
+            getVideoList(url, name).map { video ->
+                if (softSubtitles.isEmpty() || video.subtitleTracks.isNotEmpty() || !name.contains("All Sub", true)) {
+                    video
+                } else {
+                    video.copy(subtitleTracks = softSubtitles)
+                }
+            }
+        }
 
         val downloads = document.select(DOWNLOAD_BLOCK_SELECTOR)
             .flatMap { block ->
