@@ -260,17 +260,40 @@ abstract class AnimeXin : AnimeStream() {
     private val SharedPreferences.langPref by preferences.delegate(PREF_LANG_KEY, PREF_LANG_DEFAULT)
 
     // ============================= Utilities ==============================
+
+    /**
+     * Orders the video list by the resolution each entry actually carries, highest first.
+     *
+     * The theme's sort only moves entries whose title contains the preferred label to the front
+     * and reverses the rest, so whenever an episode has no entry with that exact label - a host
+     * that serves 480p and 1080p only, for instance - the lowest rendition ended up first and the
+     * player opened on it. Reading the height out of the title keeps the whole ladder listed and
+     * puts the best rendition on top, while the language preference keeps its priority so a user
+     * who picked "English" is still shown the English uploads first.
+     */
     override fun List<Video>.sortVideos(): List<Video> {
         val quality = preferences.videoSortPref
         val language = preferences.langPref
 
         return sortedWith(
-            compareBy(
-                { it.videoTitle.contains(quality) },
-                { it.videoTitle.contains(language, true) },
-            ),
-        ).reversed()
+            compareByDescending<Video> { it.videoTitle.contains(language, true) }
+                .thenByDescending { it.videoTitle.contains(quality, true) }
+                .thenByDescending { videoHeight(it.videoTitle) }
+                .thenByDescending { it.videoTitle },
+        )
     }
+
+    /** Returns the pixel height named in a video title, or 0 when it names none. */
+    private fun videoHeight(title: String): Int {
+        RESOLUTION_REGEX.find(title)?.groupValues?.getOrNull(2)?.toIntOrNull()?.let { return it }
+        if (FOUR_K_REGEX.containsMatchIn(title)) return 2160
+        return QUALITY_HEIGHT_REGEX.find(title)?.groupValues?.getOrNull(1)?.toIntOrNull() ?: 0
+    }
+
+    // The player picks its opening rendition from this list, so 1080p is offered before 720p
+    // instead of the theme's 720p default; the ladder above it stays selectable.
+    override val prefQualityDefault = "1080p"
+    override val prefQualityValues = listOf("2160p", "1080p", "720p", "480p", "360p", "240p", "144p")
 
     companion object {
         private const val PREF_LANG_KEY = "preferred_language"
@@ -282,6 +305,10 @@ abstract class AnimeXin : AnimeStream() {
         )
 
         private const val DOWNLOAD_BLOCK_SELECTOR = "div.mctnx div.soraddlx"
+
+        private val RESOLUTION_REGEX = Regex("""(\d{3,4})\s*[xX×]\s*(\d{3,4})""")
+        private val QUALITY_HEIGHT_REGEX = Regex("""(?<!\d)(\d{3,4})p(?![a-zA-Z0-9])""")
+        private val FOUR_K_REGEX = Regex("""(?<![0-9a-zA-Z])4[kK](?![0-9a-zA-Z])""")
 
         private val LANGUAGE_REGEXES = listOf(
             Regex("""(?:^|[_.\-])(?:eng|english)(?:[_.\-]|$)"""),

@@ -6,7 +6,7 @@ plugins {
 
 rho {
     name = "AnimeXin"
-    versionCode = 37
+    versionCode = 38
     contentWarning = ContentWarning.SAFE
     libVersion = "14"
     theme = "animestream"
