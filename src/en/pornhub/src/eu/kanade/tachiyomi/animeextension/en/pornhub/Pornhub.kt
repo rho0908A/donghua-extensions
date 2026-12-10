@@ -579,7 +579,7 @@ private class PornhubCookieJar : CookieJar {
         ).forEach { (name, value) ->
             cookies.add(
                 Cookie.Builder()
-                    .domain(".pornhub.com")
+                    .domain("pornhub.com")
                     .path("/")
                     .name(name)
                     .value(value)
