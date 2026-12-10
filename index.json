@@ -149,12 +149,12 @@
         "name": "Pornhub",
         "packageName": "eu.kanade.tachiyomi.animeextension.en.pornhub",
         "resources": {
-          "apkUrl": "https://cdn.jsdelivr.net/gh/rho0908A/donghua-extensions@repo/apk/aniyomi-en.pornhub-v14.3.apk",
+          "apkUrl": "https://cdn.jsdelivr.net/gh/rho0908A/donghua-extensions@repo/apk/aniyomi-en.pornhub-v14.4.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/rho0908A/donghua-extensions@repo/icon/eu.kanade.tachiyomi.animeextension.en.pornhub.png"
         },
         "extensionLib": "14",
-        "versionCode": "3",
-        "versionName": "14.3",
+        "versionCode": "4",
+        "versionName": "14.4",
         "contentWarning": "CONTENT_WARNING_NSFW",
         "sources": [
           {
