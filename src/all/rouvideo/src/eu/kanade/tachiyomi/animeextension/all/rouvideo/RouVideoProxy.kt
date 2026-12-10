@@ -132,8 +132,19 @@ private class RouVideoServer(
         ((data[offset + 2].toInt() and 0xFF) shl 8) or
         (data[offset + 3].toInt() and 0xFF)
 
-    private fun inflate(data: ByteArray): ByteArray? = try {
-        val inflater = Inflater(true)
+    /** The site mixes zlib-wrapped and raw deflate payloads, so both are tried. */
+    private fun inflate(data: ByteArray): ByteArray? = inflate(data, nowrap = false)?.takeIf(::looksLikePayload)
+        ?: inflate(data, nowrap = true)?.takeIf(::looksLikePayload)
+
+    private fun looksLikePayload(data: ByteArray): Boolean {
+        if (data.isEmpty()) return false
+        if (data[0] == TS_SYNC_BYTE) return true
+        val head = String(data, 0, minOf(data.size, 16), Charsets.US_ASCII)
+        return head.contains("#EXT") || head.contains("ftyp")
+    }
+
+    private fun inflate(data: ByteArray, nowrap: Boolean): ByteArray? = try {
+        val inflater = Inflater(nowrap)
         inflater.setInput(data)
 
         val output = ByteArrayOutputStream(data.size * 2)
@@ -149,7 +160,7 @@ private class RouVideoServer(
         }
 
         inflater.end()
-        output.toByteArray()
+        output.toByteArray().takeIf { it.isNotEmpty() }
     } catch (_: Exception) {
         null
     }
@@ -167,5 +178,6 @@ private class RouVideoServer(
         )
         private const val WRAPPED_CHUNK = "roUd"
         private const val DEFLATE_FLAG = 1
+        private const val TS_SYNC_BYTE = 0x47.toByte()
     }
 }
