@@ -345,7 +345,15 @@ abstract class Pornhub : AnimeHttpLegacySource() {
         val directVideos = extractDirectVideos(document)
         val mp4Videos = (extractRemoteMediaVideos(flashvars) + directVideos).distinctBy { it.videoUrl }
 
-        return mp4Videos.sortedByDescending { videoResolution(it) ?: 0 }
+        return mp4Videos
+            .sortedByDescending { videoResolution(it) ?: 0 }
+            .map { video ->
+                Video(
+                    videoUrl = PornhubProxy.streamUrl(client, baseUrl, headers, video.videoUrl),
+                    videoTitle = video.videoTitle,
+                    headers = video.headers,
+                )
+            }
     }
 
     private fun extractRemoteMediaVideos(flashvars: Flashvars?): List<Video> {
