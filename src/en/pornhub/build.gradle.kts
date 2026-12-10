@@ -6,7 +6,7 @@ plugins {
 
 rho {
     name = "Pornhub"
-    versionCode = 1
+    versionCode = 2
     contentWarning = ContentWarning.NSFW
     libVersion = "14"
 
@@ -14,8 +14,4 @@ rho {
         lang = "en"
         baseUrl = "https://www.pornhub.com"
     }
-}
-
-dependencies {
-    implementation(project(":lib:playlistutils"))
 }

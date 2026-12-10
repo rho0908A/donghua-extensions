@@ -1,8 +1,5 @@
 package eu.kanade.tachiyomi.animeextension.en.pornhub
 
-import androidx.preference.PreferenceScreen
-import aniyomi.lib.playlistutils.PlaylistUtils
-import eu.kanade.tachiyomi.animesource.ConfigurableAnimeSource
 import eu.kanade.tachiyomi.animesource.model.AnimeFilter
 import eu.kanade.tachiyomi.animesource.model.AnimeFilterList
 import eu.kanade.tachiyomi.animesource.model.AnimesPage
@@ -13,13 +10,13 @@ import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.util.asJsoup
 import keiyoushi.annotation.Source
 import keiyoushi.utils.AnimeHttpLegacySource
-import keiyoushi.utils.addListPreference
-import keiyoushi.utils.getPreferencesLazy
 import keiyoushi.utils.parseAs
 import keiyoushi.utils.tryParse
 import kotlinx.serialization.json.Json
 import okhttp3.Cookie
+import okhttp3.CookieJar
 import okhttp3.Headers
+import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
@@ -32,16 +29,17 @@ import java.util.Locale
 import java.util.TimeZone
 
 @Source
-abstract class Pornhub :
-    AnimeHttpLegacySource(),
-    ConfigurableAnimeSource {
+abstract class Pornhub : AnimeHttpLegacySource() {
 
     override val supportsLatest = true
 
-    private val preferences by getPreferencesLazy()
+    // The media session (session id, cf/age cookies) must survive from the view page to
+    // /video/get_media, otherwise it answers with an empty JSON array and no MP4 streams.
+    private val cookieJar = PornhubCookieJar()
 
     override val client: OkHttpClient by lazy {
         super.client.newBuilder()
+            .cookieJar(cookieJar)
             .retryOnConnectionFailure(true)
             .addInterceptor { chain ->
                 val request = chain.request()
@@ -66,8 +64,6 @@ abstract class Pornhub :
             .build()
     }
 
-    private val playlistUtils by lazy { PlaylistUtils(client, headers) }
-
     private val jsonHelper = Json {
         ignoreUnknownKeys = true
         isLenient = true
@@ -76,7 +72,6 @@ abstract class Pornhub :
 
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .add("Referer", "$baseUrl/")
-        .add("Cookie", "accessAgeDisclaimerPH=1; hasVisited=1; age_verified=1; platform=pc")
 
     // ============================= Popular Videos =============================
 
@@ -347,31 +342,13 @@ abstract class Pornhub :
         val document = response.asJsoup()
         val flashvars = parseFlashvars(document)
 
-        val formatPref = preferences.getString(PREF_FORMAT_KEY, PREF_FORMAT_DEFAULT) ?: PREF_FORMAT_DEFAULT
-
-        val remoteVideos = extractRemoteMediaVideos(flashvars, response)
         val directVideos = extractDirectVideos(document)
-        val mp4Videos = (remoteVideos + directVideos).distinctBy { it.videoUrl }
+        val mp4Videos = (extractRemoteMediaVideos(flashvars) + directVideos).distinctBy { it.videoUrl }
 
-        val hlsVideos = if (formatPref == "mp4_only") emptyList() else extractHlsVideos(flashvars)
-        val expandedHlsVideos = if (formatPref == "mp4_only") emptyList() else extractExpandedHlsVideos(flashvars)
-        val allHlsVideos = (expandedHlsVideos + hlsVideos).distinctBy { it.videoUrl }
-
-        val selected = when (formatPref) {
-            "mp4_only" -> if (mp4Videos.isNotEmpty()) mp4Videos else allHlsVideos
-            "hls_only" -> allHlsVideos
-            else -> mp4Videos + allHlsVideos
-        }
-
-        return selected
-            .distinctBy { it.videoUrl }
-            .sortedWith(
-                compareByDescending<Video> { it.videoTitle.contains("MP4", ignoreCase = true) }
-                    .thenByDescending { videoResolution(it) ?: 0 },
-            )
+        return mp4Videos.sortedByDescending { videoResolution(it) ?: 0 }
     }
 
-    private fun extractRemoteMediaVideos(flashvars: Flashvars?, pageResponse: Response): List<Video> {
+    private fun extractRemoteMediaVideos(flashvars: Flashvars?): List<Video> {
         val mediaEndpoint = flashvars
             ?.mediaDefinitions
             .orEmpty()
@@ -382,85 +359,43 @@ abstract class Pornhub :
             ?.videoUrl
             ?: return emptyList()
 
-        return runCatching {
-            val endpointUrl = mediaEndpoint.toHttpUrl()
-            val requestHeaders = headers.newBuilder().apply {
-                val sessionCookies = buildList {
-                    addAll(runCatching { Cookie.parseAll(endpointUrl, pageResponse.headers) }.getOrDefault(emptyList()))
-                    addAll(client.cookieJar.loadForRequest(endpointUrl))
-                }
-                    .filter { it.value.isNotEmpty() }
-                    .distinctBy { it.name }
-
-                if (sessionCookies.isNotEmpty()) {
-                    set("Cookie", sessionCookies.joinToString("; ") { "${it.name}=${it.value}" })
-                }
-            }.build()
-
-            client.newCall(GET(mediaEndpoint, requestHeaders)).execute().use { mediaResponse ->
-                if (!mediaResponse.isSuccessful) return@use emptyList()
-
-                mediaResponse
-                    .parseAs<List<MediaDefinition>>(jsonHelper)
-                    .mapNotNull { definition ->
-                        val url = definition.videoUrl?.takeIf { it.startsWith("http") }?.replace("&amp;", "&")
-                            ?: return@mapNotNull null
-                        if (!url.substringBefore('?').endsWith(".mp4", ignoreCase = true)) return@mapNotNull null
-
-                        val resolution = definition.qualityInt
-                            ?: RESOLUTION_REGEX.find(url)?.groupValues?.getOrNull(1)?.toIntOrNull()
-                            ?: return@mapNotNull null
-
-                        Video(
-                            videoUrl = url,
-                            videoTitle = "${resolution}p (MP4)",
-                            headers = headers.newBuilder()
-                                .set("Referer", "$baseUrl/")
-                                .build(),
-                        )
-                    }
-            }
-        }.getOrDefault(emptyList())
-    }
-
-    private fun extractHlsVideos(flashvars: Flashvars?): List<Video> = flashvars
-        ?.mediaDefinitions
-        .orEmpty()
-        .mapNotNull { definition ->
-            val url = definition.videoUrl?.takeIf { it.startsWith("http") } ?: return@mapNotNull null
-            val isHls = definition.format.equals("hls", ignoreCase = true) || url.contains(".m3u8", ignoreCase = true)
-            if (!isHls) return@mapNotNull null
-
-            val resolution = definition.qualityInt
-                ?: RESOLUTION_REGEX.find(url)?.groupValues?.getOrNull(1)?.toIntOrNull()
-
-            Video(
-                videoUrl = url,
-                videoTitle = if (resolution != null) "${resolution}p (HLS)" else "HLS",
-                headers = headers,
-            )
+        // The endpoint answers `[]` when its session cookies are missing, so retry once.
+        repeat(2) {
+            val videos = runCatching { requestMediaDefinitions(mediaEndpoint) }.getOrDefault(emptyList())
+            if (videos.isNotEmpty()) return videos
         }
 
-    private fun extractExpandedHlsVideos(flashvars: Flashvars?): List<Video> {
-        val masterHlsUrls = flashvars?.mediaDefinitions.orEmpty()
-            .filter { definition ->
-                val url = definition.videoUrl.orEmpty()
-                (definition.format.equals("hls", ignoreCase = true) || url.contains(".m3u8", ignoreCase = true)) &&
-                    !url.contains("/video/get_media")
-            }
-            .mapNotNull { it.videoUrl }
-            .distinct()
-
-        return masterHlsUrls.flatMap { url ->
-            runCatching {
-                playlistUtils.extractFromHls(
-                    playlistUrl = url,
-                    referer = "$baseUrl/",
-                    videoNameGen = { quality -> "$quality (HLS)" },
-                )
-            }.getOrDefault(emptyList())
-        }
+        return emptyList()
     }
+
+    private fun requestMediaDefinitions(mediaEndpoint: String): List<Video> = client
+        .newCall(GET(mediaEndpoint, headers))
+        .execute()
+        .use { mediaResponse ->
+            if (!mediaResponse.isSuccessful) return emptyList()
+
+            mediaResponse
+                .parseAs<List<MediaDefinition>>(jsonHelper)
+                .mapNotNull { definition ->
+                    if (!definition.format.equals("mp4", ignoreCase = true)) return@mapNotNull null
+
+                    val url = definition.videoUrl?.takeIf { it.startsWith("http") }?.replace("&amp;", "&")
+                        ?: return@mapNotNull null
+                    if (!url.substringBefore('?').endsWith(".mp4", ignoreCase = true)) return@mapNotNull null
+
+                    val resolution = definition.qualityInt
+                        ?: RESOLUTION_REGEX.find(url)?.groupValues?.getOrNull(1)?.toIntOrNull()
+                        ?: return@mapNotNull null
+
+                    Video(
+                        videoUrl = url,
+                        videoTitle = "${resolution}p (MP4)",
+                        headers = headers.newBuilder()
+                            .set("Referer", "$baseUrl/")
+                            .build(),
+                    )
+                }
+        }
 
     private fun extractDirectVideos(document: Document): List<Video> {
         val metaUrls = document
@@ -591,23 +526,9 @@ abstract class Pornhub :
         PornhubFilters.DynamicCategoryFilter(PornhubFilters.DEFAULT_CATEGORIES),
     )
 
-    override fun setupPreferenceScreen(screen: PreferenceScreen) {
-        screen.addListPreference(
-            key = PREF_FORMAT_KEY,
-            default = PREF_FORMAT_DEFAULT,
-            title = "Preferred Stream Format",
-            summary = "%s",
-            entries = listOf("MP4 Only (Recommended for stability)", "All Streams (MP4 + HLS)", "HLS Only"),
-            entryValues = listOf("mp4_only", "all", "hls_only"),
-        )
-    }
-
     private companion object {
         private const val IMAGE_BASE_URL = "https://ei.phncdn.com"
         private const val IMAGE_HOST = "ei.phncdn.com"
-
-        private const val PREF_FORMAT_KEY = "preferred_stream_format"
-        private const val PREF_FORMAT_DEFAULT = "mp4_only"
 
         private const val VIDEO_CARD_SELECTOR = "li.pcVideoListItem[data-video-vkey], " +
             "li[data-video-id][data-video-vkey], li.pcVideoListItem, li.videoBox, li.js-popvideoblock, " +
@@ -641,4 +562,38 @@ abstract class Pornhub :
             timeZone = TimeZone.getTimeZone("UTC")
         }
     }
+}
+
+/**
+ * Keeps the cookies Pornhub hands out while browsing (session id, age and bot checks),
+ * so the media endpoints and the CDN accept the requests that follow.
+ */
+private class PornhubCookieJar : CookieJar {
+    private val cookies = mutableListOf<Cookie>()
+
+    init {
+        listOf(
+            "accessAgeDisclaimerPH" to "1",
+            "hasVisited" to "1",
+            "age_verified" to "1",
+        ).forEach { (name, value) ->
+            cookies.add(
+                Cookie.Builder()
+                    .domain(".pornhub.com")
+                    .path("/")
+                    .name(name)
+                    .value(value)
+                    .build(),
+            )
+        }
+    }
+
+    override fun saveFromResponse(url: HttpUrl, cookieList: List<Cookie>) {
+        cookieList.forEach { cookie ->
+            cookies.removeAll { it.name == cookie.name && it.domain == cookie.domain && it.path == cookie.path }
+            cookies.add(cookie)
+        }
+    }
+
+    override fun loadForRequest(url: HttpUrl): List<Cookie> = cookies.filter { it.matches(url) }
 }
