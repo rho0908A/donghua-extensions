@@ -48,6 +48,44 @@
         ]
       },
       {
+        "name": "RouVideo",
+        "packageName": "eu.kanade.tachiyomi.animeextension.all.rouvideo",
+        "resources": {
+          "apkUrl": "https://cdn.jsdelivr.net/gh/rho0908A/donghua-extensions@repo/apk/aniyomi-all.rouvideo-v14.1.apk",
+          "iconUrl": "https://cdn.jsdelivr.net/gh/rho0908A/donghua-extensions@repo/icon/eu.kanade.tachiyomi.animeextension.all.rouvideo.png"
+        },
+        "extensionLib": "14",
+        "versionCode": "1",
+        "versionName": "14.1",
+        "contentWarning": "CONTENT_WARNING_NSFW",
+        "sources": [
+          {
+            "id": "6386474720061484371",
+            "name": "RouVideo",
+            "language": "all",
+            "homeUrl": "https://rou.video"
+          },
+          {
+            "id": "7351463428948103319",
+            "name": "RouVideo",
+            "language": "zh",
+            "homeUrl": "https://rou.video"
+          },
+          {
+            "id": "2860137036044922032",
+            "name": "RouVideo",
+            "language": "en",
+            "homeUrl": "https://rou.video"
+          },
+          {
+            "id": "251494199962729357",
+            "name": "RouVideo",
+            "language": "vi",
+            "homeUrl": "https://rou.video"
+          }
+        ]
+      },
+      {
         "name": "AnimeKhor",
         "packageName": "eu.kanade.tachiyomi.animeextension.en.animekhor",
         "resources": {
@@ -104,6 +142,26 @@
             "name": "LuciferDonghua",
             "language": "en",
             "homeUrl": "https://luciferdonghua.in"
+          }
+        ]
+      },
+      {
+        "name": "Pornhub",
+        "packageName": "eu.kanade.tachiyomi.animeextension.en.pornhub",
+        "resources": {
+          "apkUrl": "https://cdn.jsdelivr.net/gh/rho0908A/donghua-extensions@repo/apk/aniyomi-en.pornhub-v14.1.apk",
+          "iconUrl": "https://cdn.jsdelivr.net/gh/rho0908A/donghua-extensions@repo/icon/eu.kanade.tachiyomi.animeextension.en.pornhub.png"
+        },
+        "extensionLib": "14",
+        "versionCode": "1",
+        "versionName": "14.1",
+        "contentWarning": "CONTENT_WARNING_NSFW",
+        "sources": [
+          {
+            "id": "3208952811632821250",
+            "name": "Pornhub",
+            "language": "en",
+            "homeUrl": "https://www.pornhub.com"
           }
         ]
       },
